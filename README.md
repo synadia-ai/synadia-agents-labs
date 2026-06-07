@@ -28,7 +28,7 @@ synadia-agents-labs/
 │       ├── 02-llm-ollama/       ✅ answer with a local LLM (Ollama)
 │       ├── 03-llm-openrouter/   ✅ answer with a hosted LLM (OpenRouter)
 │       ├── 04-llm-combined/     ✅ Ollama OR OpenRouter — the reusable base
-│       └── reference-agent/     🚧 spec reference agent (a target for clients)
+│       └── reference-agent/     ✅ spec reference agent (a target for clients)
 ├── python/                      🚧 full parity with the TypeScript ladder
 ├── projects/                    # bigger, self-contained, sometimes multi-language
 │   ├── tool-calling/            🚧 agents whose tools are answered over NATS
