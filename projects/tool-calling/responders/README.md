@@ -15,7 +15,7 @@ For each scenario the implementations are **interchangeable** — run exactly on
 | calculator                       | `tools.calculator`  | [`calculator/`](calculator/)   |
 | time                             | `tools.time`        | [`time/`](time/)               |
 | temperature (mock; live coming)  | `tools.temperature` | [`temperature/`](temperature/) |
-| *(coming)* inventory             | `tools.inventory`   | —                              |
+| inventory (TypeScript only)      | `tools.inventory`   | [`inventory/`](inventory/)     |
 | *(coming)* memory (JetStream KV) | `tools.memory.*`    | —                              |
 
 All read `NATS_URL` (default `nats://127.0.0.1:4222`); they don't read

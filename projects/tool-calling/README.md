@@ -15,10 +15,11 @@ agent (LLM)  ──calls tool──▶  nc.request("tools.calculator", …)  ─
 - **`typescript/02-multi-tool/`** — an agent with THREE tools (calculator, time,
   temperature); the model **chooses**. Uses `llm-multitool.ts`.
 - **`responders/`** — plain-NATS request/reply services that answer the tool
-  subjects (calculator, time, temperature), in **TypeScript, Go, and Python**.
-  Not the agent SDK — just NATS. Interchangeable: run **any one** per subject.
-- *(coming)* `03-tool-loop` (multi-step), `04-memory` (JetStream KV), an
-  `inventory` tool, live Open-Meteo temperature, and `python/` parity.
+  subjects. `calculator`, `time`, `temperature` ship in **TypeScript, Go, and
+  Python** (the "any language" showcase); `inventory` is TypeScript-only. Not the
+  agent SDK — just NATS. Interchangeable: run **any one** per subject.
+- *(coming)* `03-tool-loop` (multi-step), `04-memory` (JetStream KV), live
+  Open-Meteo temperature, and `python/` parity.
 
 ## The idea
 
@@ -62,6 +63,7 @@ agent answers in words.
 | `tools.calculator`  | `{"a": number, "op": "+ - * /", "b": number}` | result string, e.g. `"437"` |
 | `tools.time`        | (none)                                        | UTC time, e.g. `"2026-…Z"`  |
 | `tools.temperature` | `{"location": string}`                        | e.g. `"19°C"`               |
+| `tools.inventory`   | `{"sku": string}`                             | e.g. `"SKU-42 (Widget): 128 in stock, $19.00 each"` |
 
 ## Notes
 

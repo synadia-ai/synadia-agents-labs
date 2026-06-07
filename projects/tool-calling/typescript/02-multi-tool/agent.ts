@@ -9,6 +9,7 @@
 //   calculate        → tools.calculator    (../../responders/calculator)
 //   get_current_time → tools.time          (../../responders/time)
 //   get_temperature  → tools.temperature   (../../responders/temperature)
+//   lookup_inventory → tools.inventory     (../../responders/inventory)
 //
 // Connection resolution: $NATS_CONTEXT → $NATS_URL → nats://127.0.0.1:4222
 
@@ -59,6 +60,19 @@ function temperatureTool(nc: NatsConnection): Tool {
   };
 }
 
+function inventoryTool(nc: NatsConnection): Tool {
+  return {
+    name: "lookup_inventory",
+    description: "Look up stock level and unit price for a product SKU (e.g. SKU-42).",
+    parameters: {
+      type: "object",
+      properties: { sku: { type: "string", description: "the product SKU, e.g. SKU-42" } },
+      required: ["sku"],
+    },
+    run: async (args) => (await nc.request("tools.inventory", JSON.stringify(args), { timeout: 5000 })).string(),
+  };
+}
+
 async function main(): Promise<void> {
   const llm = createLlmClient();
 
@@ -69,7 +83,7 @@ async function main(): Promise<void> {
       : { servers: "nats://127.0.0.1:4222" };
   const nc = await natsConnect(opts);
 
-  const tools = [calculatorTool(nc), timeTool(nc), temperatureTool(nc)];
+  const tools = [calculatorTool(nc), timeTool(nc), temperatureTool(nc), inventoryTool(nc)];
 
   const service = new AgentService({
     nc,
@@ -88,7 +102,7 @@ async function main(): Promise<void> {
 
   await service.start();
   console.log(`multi-tool agent listening on ${service.subject.prompt}`);
-  console.log(`backend: ${llm.label}; tools: calculate, get_current_time, get_temperature`);
+  console.log(`backend: ${llm.label}; tools: calculate, get_current_time, get_temperature, lookup_inventory`);
   console.log("(start the matching responders under ../../responders/)");
   console.log("press Ctrl+C to stop");
 

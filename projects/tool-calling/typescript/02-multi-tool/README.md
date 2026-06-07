@@ -1,9 +1,9 @@
 # 02 · Multi-tool agent — selection (TypeScript)
 
-> Give the LLM several tools and let it **choose**. This agent offers three —
-> `calculate`, `get_current_time`, `get_temperature` — each backed by a NATS
-> subject. The model picks the right one per prompt (or none). See the
-> [project README](../../README.md) for the big picture.
+> Give the LLM several tools and let it **choose**. This agent offers four —
+> `calculate`, `get_current_time`, `get_temperature`, `lookup_inventory` — each
+> backed by a NATS subject. The model picks the right one per prompt (or none).
+> See the [project README](../../README.md) for the big picture.
 
 ## What this shows
 
@@ -20,6 +20,7 @@
   - [`../../responders/calculator`](../../responders/calculator) → `tools.calculator`
   - [`../../responders/time`](../../responders/time) → `tools.time`
   - [`../../responders/temperature`](../../responders/temperature) → `tools.temperature`
+  - [`../../responders/inventory`](../../responders/inventory) → `tools.inventory`
 - **A tool-capable LLM**: local Ollama `llama3.1:8b`, or an `OPENROUTER_API_KEY`.
 
 ## Configuration
@@ -39,19 +40,21 @@ Same scheme as every agent — full list in the
 
 ```sh
 # start one or more responders (separate terminals):
-( cd ../../responders/calculator/typescript    && npm install && npm start )
-( cd ../../responders/time/typescript          && npm install && npm start )
+( cd ../../responders/calculator/typescript       && npm install && npm start )
+( cd ../../responders/time/typescript             && npm install && npm start )
 ( cd ../../responders/temperature/mock/typescript && npm install && npm start )
+( cd ../../responders/inventory/typescript        && npm install && npm start )
 
 # this agent:
 npm install && npm start
 
 # prompt it — the model picks the tool:
 cd ../../../../typescript/client/02-prompt-text
-npm start -- "What is 19 times 23?"        # → calculate
-npm start -- "How warm is it in Tokyo?"    # → get_temperature
-npm start -- "What time is it?"            # → get_current_time
-npm start -- "Hi, how are you?"            # → no tool, just answers
+npm start -- "What is 19 times 23?"                 # → calculate
+npm start -- "How warm is it in Tokyo?"            # → get_temperature
+npm start -- "What time is it?"                     # → get_current_time
+npm start -- "How many SKU-42 are in stock?"       # → lookup_inventory
+npm start -- "Hi, how are you?"                     # → no tool, just answers
 ```
 
 ## How it works
