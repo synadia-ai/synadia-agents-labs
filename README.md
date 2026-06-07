@@ -152,7 +152,7 @@ The model calls a tool, reads the result, calls another, then answers:
 
 *advanced · agent + JetStream KV*
 
-The headline. The agent is **stateless**, but its memory is a NATS **KV bucket** —
+Combine KV with an agent. The agent is **stateless**, but its memory is a NATS **KV bucket** —
 it survives restarts and is shared by every agent instance. No database to run.
 
 ```
