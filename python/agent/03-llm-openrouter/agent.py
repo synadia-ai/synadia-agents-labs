@@ -17,7 +17,6 @@ import os
 import signal
 import sys
 from collections.abc import AsyncGenerator
-from types import FrameType
 
 import httpx
 import nats
@@ -92,13 +91,12 @@ async def main() -> None:
     print(f"prompting model '{MODEL}' via OpenRouter")
     print("press Ctrl+C to stop")
 
+    # add_signal_handler is the asyncio-safe way to wake `await stop.wait()`;
+    # signal.signal + Event.set() does NOT reliably notify the running loop.
+    loop = asyncio.get_running_loop()
     stop = asyncio.Event()
-
-    def _on_signal(_sig: int, _frame: FrameType | None) -> None:
-        stop.set()
-
-    signal.signal(signal.SIGINT, _on_signal)
-    signal.signal(signal.SIGTERM, _on_signal)
+    for _sig in (signal.SIGINT, signal.SIGTERM):
+        loop.add_signal_handler(_sig, stop.set)
     try:
         await stop.wait()
     finally:

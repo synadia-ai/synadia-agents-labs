@@ -11,9 +11,7 @@ import asyncio
 import contextlib
 import os
 import signal
-import sys
 from collections.abc import Callable
-from types import FrameType
 
 import nats
 from synadia_ai.agents import Agents, HeartbeatPayload, load_context_options, parse_nats_url
@@ -37,13 +35,12 @@ def _make_listener(identity: str) -> Callable[[HeartbeatPayload], None]:
 async def main() -> None:
     nc = await nats.connect(**connect_opts())
     agents = Agents(nc=nc)
+    # add_signal_handler is the asyncio-safe way to wake the stop wait;
+    # signal.signal + Event.set() does NOT reliably notify the running loop.
+    loop = asyncio.get_running_loop()
     stop = asyncio.Event()
-
-    def _on_signal(_sig: int, _frame: FrameType | None) -> None:
-        stop.set()
-
-    signal.signal(signal.SIGINT, _on_signal)
-    signal.signal(signal.SIGTERM, _on_signal)
+    for _sig in (signal.SIGINT, signal.SIGTERM):
+        loop.add_signal_handler(_sig, stop.set)
 
     # Heartbeat wildcard subscription BEFORE discover().
     await agents.start_tracking()
