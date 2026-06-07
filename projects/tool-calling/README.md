@@ -12,14 +12,17 @@ agent (LLM)  ──calls tool──▶  nc.request("tools.calculator", …)  ─
 
 - **`typescript/01-single-tool/`** — an agent with ONE tool (`calculate`). The
   tool body is one `nc.request(...)`. Uses a simple single-tool `llm.ts`.
-- **`typescript/02-multi-tool/`** — an agent with THREE tools (calculator, time,
-  temperature); the model **chooses**. Uses `llm-multitool.ts`.
+- **`typescript/02-multi-tool/`** — an agent with four tools (calculator, time,
+  temperature, inventory); the model **chooses**. Uses `llm-multitool.ts`.
+- **`typescript/04-memory/`** ⭐ — an agent with a **persistent JetStream KV
+  memory** (remember / recall / list). State that outlives the stateless agent.
 - **`responders/`** — plain-NATS request/reply services that answer the tool
   subjects. `calculator`, `time`, `temperature` ship in **TypeScript, Go, and
-  Python** (the "any language" showcase); `inventory` is TypeScript-only. Not the
-  agent SDK — just NATS. Interchangeable: run **any one** per subject.
-- *(coming)* `03-tool-loop` (multi-step), `04-memory` (JetStream KV), live
-  Open-Meteo temperature, and `python/` parity.
+  Python** (the "any language" showcase); `inventory` and `memory` are
+  TypeScript-only (`memory` is backed by JetStream KV). Not the agent SDK — just
+  NATS. Interchangeable: run **any one** per subject.
+- *(coming)* `03-tool-loop` (multi-step), live Open-Meteo temperature, and
+  `python/` parity.
 
 ## The idea
 
@@ -64,6 +67,9 @@ agent answers in words.
 | `tools.time`        | (none)                                        | UTC time, e.g. `"2026-…Z"`  |
 | `tools.temperature` | `{"location": string}`                        | e.g. `"19°C"`               |
 | `tools.inventory`   | `{"sku": string}`                             | e.g. `"SKU-42 (Widget): 128 in stock, $19.00 each"` |
+| `tools.memory.set`  | `{"key": string, "value": string}`            | `"stored '<key>'"`          |
+| `tools.memory.get`  | `{"key": string}`                             | the value (or `"not found"`) |
+| `tools.memory.list` | (none)                                        | `"key = value"` lines        |
 
 ## Notes
 

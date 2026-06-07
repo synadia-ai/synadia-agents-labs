@@ -16,7 +16,7 @@ For each scenario the implementations are **interchangeable** — run exactly on
 | time                             | `tools.time`        | [`time/`](time/)               |
 | temperature (mock; live coming)  | `tools.temperature` | [`temperature/`](temperature/) |
 | inventory (TypeScript only)      | `tools.inventory`   | [`inventory/`](inventory/)     |
-| *(coming)* memory (JetStream KV) | `tools.memory.*`    | —                              |
+| memory (TS only, JetStream KV)   | `tools.memory.*`    | [`memory/`](memory/)           |
 
 All read `NATS_URL` (default `nats://127.0.0.1:4222`); they don't read
 `NATS_CONTEXT` (that's an SDK convenience). Point `NATS_URL` at your server.
