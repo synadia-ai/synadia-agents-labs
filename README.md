@@ -19,10 +19,10 @@ synadia-agents-labs/
 ├── typescript/
 │   ├── client/                  # caller side — programs that USE agents
 │   │   ├── 01-discover/         ✅ find agents on the bus
-│   │   ├── 02-prompt-text/      🚧 stream a text reply
-│   │   ├── 03-prompt-attachment/🚧 send a file with a prompt
-│   │   ├── 04-query-reply/      🚧 answer an agent's mid-stream question
-│   │   └── 05-liveness/         🚧 watch agent heartbeats
+│   │   ├── 02-prompt-text/      ✅ stream a text reply
+│   │   ├── 03-prompt-attachment/✅ send a file with a prompt
+│   │   ├── 04-query-reply/      ✅ answer an agent's mid-stream question
+│   │   └── 05-liveness/         ✅ watch agent heartbeats
 │   └── agent/                   # host side — programs that ARE agents
 │       ├── 01-echo/             ✅ the smallest possible agent
 │       ├── 02-llm-ollama/       ✅ answer with a local LLM (Ollama)
