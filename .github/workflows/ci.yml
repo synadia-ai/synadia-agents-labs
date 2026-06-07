@@ -1,0 +1,120 @@
+name: CI
+
+# Static checks across every self-contained example, plus a no-LLM protocol smoke
+# that actually runs the echo/reference agents against a real nats-server. The
+# LLM/tool examples can't fully run here (no model in CI), so they're validated
+# statically (typecheck / compile / lint / build). For the full live check incl.
+# tool-calling, run tests/run-all.sh locally against Ollama.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typescript:
+    name: TypeScript · typecheck all examples
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: typecheck every TS example
+        run: |
+          set -u
+          fail=0
+          for d in $(git ls-files '*/package.json' | xargs -n1 dirname | sort -u); do
+            echo "::group::$d"
+            if ( cd "$d" && npm install --no-audit --no-fund --silent && npm run --silent typecheck ); then
+              echo "ok: $d"
+            else
+              echo "::error title=typecheck::failed in $d"; fail=1
+            fi
+            echo "::endgroup::"
+          done
+          exit $fail
+
+  python:
+    name: Python · compile + lint all examples
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: compile + lint every Python example
+        run: |
+          set -u
+          fail=0
+          for d in $(git ls-files '*/pyproject.toml' | xargs -n1 dirname | sort -u); do
+            echo "::group::$d"
+            if ( cd "$d" && uv sync --quiet && uv run python -m py_compile ./*.py && uvx ruff check --select E9,F . ); then
+              echo "ok: $d"
+            else
+              echo "::error title=python-checks::failed in $d"; fail=1
+            fi
+            echo "::endgroup::"
+          done
+          exit $fail
+
+  go:
+    name: Go · build + vet all responders
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: build + vet every Go module
+        run: |
+          set -u
+          fail=0
+          for d in $(git ls-files '*/go.mod' | xargs -n1 dirname | sort -u); do
+            echo "::group::$d"
+            if ( cd "$d" && go build ./... && go vet ./... ); then
+              echo "ok: $d"
+            else
+              echo "::error title=go::failed in $d"; fail=1
+            fi
+            echo "::endgroup::"
+          done
+          exit $fail
+
+  protocol-smoke:
+    name: Smoke · run no-LLM examples against real NATS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: install nats-server
+        run: |
+          go install github.com/nats-io/nats-server/v2@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: protocol smoke (CORE tier, no model)
+        run: |
+          nats-server --version
+          bash tests/run-all.sh --core
+      - name: upload transcript
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-transcript
+          path: tests/logs/run-*.log
+          if-no-files-found: ignore
