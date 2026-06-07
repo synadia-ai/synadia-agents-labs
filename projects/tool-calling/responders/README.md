@@ -14,7 +14,7 @@ For each scenario the implementations are **interchangeable** — run exactly on
 | -------------------------------- | ------------------- | ------------------------------ |
 | calculator                       | `tools.calculator`  | [`calculator/`](calculator/)   |
 | time                             | `tools.time`        | [`time/`](time/)               |
-| temperature (mock; live coming)  | `tools.temperature` | [`temperature/`](temperature/) |
+| temperature (mock + live)        | `tools.temperature` | [`temperature/`](temperature/) |
 | inventory (TypeScript only)      | `tools.inventory`   | [`inventory/`](inventory/)     |
 | memory (TS only, JetStream KV)   | `tools.memory.*`    | [`memory/`](memory/)           |
 
