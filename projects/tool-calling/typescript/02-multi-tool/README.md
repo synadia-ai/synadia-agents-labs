@@ -67,6 +67,6 @@ whatever language it's written.
 
 ## Next
 
-- *(coming)* `../03-tool-loop` — multi-**step** orchestration (call, observe, call again)
-- *(coming)* `../04-memory` — persistent tools backed by JetStream KV
+- [`../03-tool-loop`](../03-tool-loop) — multi-**step** orchestration (call, observe, call again)
+- [`../04-memory`](../04-memory) — persistent tools backed by JetStream KV
 - [`../01-single-tool`](../01-single-tool) — the one-tool version this builds on

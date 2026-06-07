@@ -86,5 +86,5 @@ knows, because the memory is in the bucket, not the agent.
 
 ## Next
 
-- *(coming)* [`../03-tool-loop`](../03-tool-loop) — multi-step tool orchestration
+- [`../03-tool-loop`](../03-tool-loop) — multi-step tool orchestration
 - inspect the bucket live while you chat: `nats kv watch agent_memory`

@@ -1,0 +1,21 @@
+{
+  "name": "ts-tool-calling-loop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tool-loop agent — multi-step orchestration (call, observe, call again, answer).",
+  "scripts": {
+    "start": "tsx agent.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@nats-io/transport-node": "^3.4.0",
+    "@synadia-ai/agent-service": "^0.5.2",
+    "@synadia-ai/agents": "^0.5.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.16.0",
+    "tsx": "^4.19.0",
+    "typescript": "~5.6.0"
+  }
+}

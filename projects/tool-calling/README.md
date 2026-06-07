@@ -14,6 +14,8 @@ agent (LLM)  ──calls tool──▶  nc.request("tools.calculator", …)  ─
   tool body is one `nc.request(...)`. Uses a simple single-tool `llm.ts`.
 - **`typescript/02-multi-tool/`** — an agent with four tools (calculator, time,
   temperature, inventory); the model **chooses**. Uses `llm-multitool.ts`.
+- **`typescript/03-tool-loop/`** — an agent that chains tools across **multiple
+  steps** (call, observe, call again, answer). Uses a looping `llm-multitool.ts`.
 - **`typescript/04-memory/`** ⭐ — an agent with a **persistent JetStream KV
   memory** (remember / recall / list). State that outlives the stateless agent.
 - **`responders/`** — plain-NATS request/reply services that answer the tool
@@ -21,8 +23,7 @@ agent (LLM)  ──calls tool──▶  nc.request("tools.calculator", …)  ─
   Python** (the "any language" showcase); `inventory` and `memory` are
   TypeScript-only (`memory` is backed by JetStream KV). Not the agent SDK — just
   NATS. Interchangeable: run **any one** per subject.
-- *(coming)* `03-tool-loop` (multi-step), live Open-Meteo temperature, and
-  `python/` parity.
+- *(coming)* live Open-Meteo temperature, and `python/` parity.
 
 ## The idea
 
