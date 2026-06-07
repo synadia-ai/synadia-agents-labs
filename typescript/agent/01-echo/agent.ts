@@ -25,14 +25,18 @@ async function main(): Promise<void> {
   const nc = await natsConnect(opts);
 
   // Identity → subject `agents.prompt.echo.<owner>.<name>`. Owner and name are
-  // overridable (AGENT_OWNER / AGENT_NAME) so several people can run this
-  // against one server without colliding; `agent` ("echo") is what this
-  // example *is*, so it stays fixed.
+  // overridable (NATS_AGENT_OWNER / NATS_AGENT_NAME) so several people can run
+  // this against one server without colliding; `agent` ("echo") is what this
+  // example *is*, so it stays fixed. NATS_AGENT_HEARTBEAT_INTERVAL (seconds)
+  // tunes the heartbeat cadence — unset falls back to the SDK default (30s).
   const service = new AgentService({
     nc,
     agent: "echo",
-    owner: process.env["AGENT_OWNER"] ?? process.env["USER"] ?? "anon",
-    name: process.env["AGENT_NAME"] ?? "main",
+    owner: process.env["NATS_AGENT_OWNER"] ?? process.env["USER"] ?? "anon",
+    name: process.env["NATS_AGENT_NAME"] ?? "main",
+    // `Number(undefined)` is NaN, and `NaN || undefined` is undefined → the SDK
+    // applies its 30s default. A set value like "2" parses to the number 2.
+    heartbeatIntervalS: Number(process.env["NATS_AGENT_HEARTBEAT_INTERVAL"]) || undefined,
     description: "Echo agent — replies with the prompt prefixed by 'echo: '",
   });
 

@@ -89,23 +89,24 @@ Each example's README lists the subset it actually reads.
 | `NATS_CONTEXT` | _(unset)_               | Connect via a named [NATS CLI context](https://docs.nats.io/using-nats/nats-tools/nats_cli/nats_contexts). Takes precedence when set. |
 | `NATS_URL`     | `nats://127.0.0.1:4222` | Connect via a raw URL; credentials in the userinfo (`nats://user:pass@host`) are honored. Used when `NATS_CONTEXT` is unset. |
 
-**Agent identity** — agent examples. The subject is `agents.prompt.<agent>.<owner>.<name>`:
+**Agent identity & heartbeat** — agent examples. The subject is `agents.prompt.<agent>.<owner>.<name>`:
 
-| Variable      | Default                    | Purpose |
-| ------------- | -------------------------- | ------- |
-| `AGENT_OWNER` | your `$USER` (else `anon`) | The `owner` token — set it so several people running the same example against one server don't collide. |
-| `AGENT_NAME`  | `main`                     | The instance `name` token — give each instance a different name to run several at once. |
+| Variable                        | Default                    | Purpose |
+| ------------------------------- | -------------------------- | ------- |
+| `NATS_AGENT_OWNER`              | your `$USER` (else `anon`) | The `owner` token — set it so several people running the same example against one server don't collide. |
+| `NATS_AGENT_NAME`               | `main`                     | The instance `name` token — give each instance a different name to run several at once. |
+| `NATS_AGENT_HEARTBEAT_INTERVAL` | `30`                       | Heartbeat cadence in **seconds** (the SDK/spec default is 30). Lower it (e.g. `2`) for a livelier `05-liveness` demo. |
 
 The `<agent>` token (e.g. `echo`) is fixed per example; it's what the example *is*.
 
 **LLM backend** — the LLM-powered agent examples (`02-llm-*` onward):
 
-| Variable             | Default                  | Purpose |
-| -------------------- | ------------------------ | ------- |
-| `OLLAMA_URL`         | `http://localhost:11434` | Base URL of a local [Ollama](https://ollama.com). |
-| `OLLAMA_MODEL`       | _(per example)_          | Ollama model name. |
-| `OPENROUTER_API_KEY` | _(unset)_                | API key for [OpenRouter](https://openrouter.ai) — required by the OpenRouter examples. |
-| `OPENROUTER_MODEL`   | _(per example)_          | OpenRouter model name. |
+| Variable                  | Default                  | Purpose |
+| ------------------------- | ------------------------ | ------- |
+| `NATS_OLLAMA_URL`         | `http://localhost:11434` | Base URL of a local [Ollama](https://ollama.com). |
+| `NATS_OLLAMA_MODEL`       | _(per example)_          | Ollama model name. |
+| `NATS_OPENROUTER_API_KEY` | _(unset)_                | API key for [OpenRouter](https://openrouter.ai) — required by the OpenRouter examples. |
+| `NATS_OPENROUTER_MODEL`   | _(per example)_          | OpenRouter model name. |
 
 ## Prerequisites
 

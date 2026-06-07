@@ -25,18 +25,21 @@ connect to a local server). The names are the same across every example — full
 list in the [repo README](../../../README.md#environment-variables). This
 example reads:
 
-| Variable       | Default                    | Purpose |
-| -------------- | -------------------------- | ------- |
-| `NATS_CONTEXT` | _(unset)_                  | Connect via a named [NATS CLI context](https://docs.nats.io/using-nats/nats-tools/nats_cli/nats_contexts). Wins when set. |
-| `NATS_URL`     | `nats://127.0.0.1:4222`    | Connect via a raw URL; credentials in the userinfo are honored. |
-| `AGENT_OWNER`  | your `$USER` (else `anon`) | The `owner` in `agents.prompt.echo.<owner>.<name>`. Set it so several people running this against one server don't collide. |
-| `AGENT_NAME`   | `main`                     | The instance `name` in the subject. Use different names to run several at once. |
+| Variable                        | Default                    | Purpose |
+| ------------------------------- | -------------------------- | ------- |
+| `NATS_CONTEXT`                  | _(unset)_                  | Connect via a named [NATS CLI context](https://docs.nats.io/using-nats/nats-tools/nats_cli/nats_contexts). Wins when set. |
+| `NATS_URL`                      | `nats://127.0.0.1:4222`    | Connect via a raw URL; credentials in the userinfo are honored. |
+| `NATS_AGENT_OWNER`              | your `$USER` (else `anon`) | The `owner` in `agents.prompt.echo.<owner>.<name>`. Set it so several people running this against one server don't collide. |
+| `NATS_AGENT_NAME`               | `main`                     | The instance `name` in the subject. Use different names to run several at once. |
+| `NATS_AGENT_HEARTBEAT_INTERVAL` | `30`                       | Heartbeat cadence in **seconds**. Lower it (e.g. `2`) for a livelier `05-liveness` demo. |
 
 ```sh
 # local default:
 npm start
 # against a synadia-cloud context, as a uniquely-named instance:
-NATS_CONTEXT=synadia-cloud AGENT_OWNER=alice AGENT_NAME=demo npm start
+NATS_CONTEXT=synadia-cloud NATS_AGENT_OWNER=alice NATS_AGENT_NAME=demo npm start
+# fast heartbeats, to make the liveness demo lively:
+NATS_AGENT_HEARTBEAT_INTERVAL=2 npm start
 ```
 
 ## Run
@@ -60,7 +63,7 @@ Leave it running and drive it from another terminal (next section).
 **With the NATS CLI** — send a raw prompt to the agent's subject:
 
 ```sh
-nats req agents.prompt.echo.$AGENT_OWNER.main "hello!" \
+nats req agents.prompt.echo.${NATS_AGENT_OWNER:-$USER}.main "hello!" \
   --replies=0 --reply-timeout=30s --timeout=60s
 ```
 
@@ -70,7 +73,7 @@ nats req agents.prompt.echo.$AGENT_OWNER.main "hello!" \
 (empty terminator)
 ```
 
-(If you didn't set `AGENT_OWNER`, the owner is your `$USER`.)
+(The owner defaults to your `$USER` unless you set `NATS_AGENT_OWNER`.)
 
 **With the SDK** — run the caller-side
 [`../../client/01-discover`](../../client/01-discover) to see this agent appear

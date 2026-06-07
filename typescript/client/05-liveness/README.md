@@ -47,6 +47,10 @@ yet`. That's expected, not a hang. You'll then see:
 -----------------------
 ```
 
+**Tip:** don't want to wait 30s? Start the agent with a faster cadence —
+`NATS_AGENT_HEARTBEAT_INTERVAL=2 npm start` in
+[`../../agent/01-echo`](../../agent/01-echo) — and you'll see beats every 2s.
+
 ## How it works
 
 1. **Connect**, then **`startTracking()`** to subscribe to heartbeats *before*
