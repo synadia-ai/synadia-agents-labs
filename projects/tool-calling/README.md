@@ -10,13 +10,15 @@ agent (LLM)  ──calls tool──▶  nc.request("tools.calculator", …)  ─
 
 ## What's here
 
-- **`typescript/01-single-tool/`** — an agent with ONE tool (`calculate`), backed
-  by the subject `tools.calculator`. The tool body is one `nc.request(...)`.
+- **`typescript/01-single-tool/`** — an agent with ONE tool (`calculate`). The
+  tool body is one `nc.request(...)`. Uses a simple single-tool `llm.ts`.
+- **`typescript/02-multi-tool/`** — an agent with THREE tools (calculator, time,
+  temperature); the model **chooses**. Uses `llm-multitool.ts`.
 - **`responders/`** — plain-NATS request/reply services that answer the tool
-  subjects. **Not** the agent SDK — just NATS. One per language, fully
-  interchangeable: run **any one**.
-- *(coming)* `typescript/02-multi-tool/` (the model chooses between tools), a
-  `temperature` scenario, and `python/` parity.
+  subjects (calculator, time, temperature), in **TypeScript, Go, and Python**.
+  Not the agent SDK — just NATS. Interchangeable: run **any one** per subject.
+- *(coming)* `03-tool-loop` (multi-step), `04-memory` (JetStream KV), an
+  `inventory` tool, live Open-Meteo temperature, and `python/` parity.
 
 ## The idea
 
@@ -55,9 +57,11 @@ agent answers in words.
 
 ## Subjects (the tool contract)
 
-| Subject            | Request                                        | Reply                       |
-| ------------------ | ---------------------------------------------- | --------------------------- |
-| `tools.calculator` | `{"a": number, "op": "+ - * /", "b": number}`  | result string, e.g. `"437"` |
+| Subject             | Request                                       | Reply                       |
+| ------------------- | --------------------------------------------- | --------------------------- |
+| `tools.calculator`  | `{"a": number, "op": "+ - * /", "b": number}` | result string, e.g. `"437"` |
+| `tools.time`        | (none)                                        | UTC time, e.g. `"2026-…Z"`  |
+| `tools.temperature` | `{"location": string}`                        | e.g. `"19°C"`               |
 
 ## Notes
 

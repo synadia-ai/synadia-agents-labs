@@ -10,10 +10,13 @@ to make one point:
 
 For each scenario the implementations are **interchangeable** — run exactly one.
 
-| Scenario               | Subject             | Folder                       |
-| ---------------------- | ------------------- | ---------------------------- |
-| calculator             | `tools.calculator`  | [`calculator/`](calculator/) |
-| *(coming)* temperature | `tools.temperature` | —                            |
+| Scenario                         | Subject             | Folder                         |
+| -------------------------------- | ------------------- | ------------------------------ |
+| calculator                       | `tools.calculator`  | [`calculator/`](calculator/)   |
+| time                             | `tools.time`        | [`time/`](time/)               |
+| temperature (mock; live coming)  | `tools.temperature` | [`temperature/`](temperature/) |
+| *(coming)* inventory             | `tools.inventory`   | —                              |
+| *(coming)* memory (JetStream KV) | `tools.memory.*`    | —                              |
 
 All read `NATS_URL` (default `nats://127.0.0.1:4222`); they don't read
 `NATS_CONTEXT` (that's an SDK convenience). Point `NATS_URL` at your server.

@@ -1,23 +1,21 @@
-// llm.ts — copied from `typescript/agent/04-llm-combined/llm.ts` and EXTENDED
-// with tool-calling (`runWithTools`). This is "copy-forward": a later agent
-// starts from the previous agent's llm.ts and adds what it needs. Backend-
-// agnostic over a local Ollama and OpenRouter; depends only on `fetch`.
+// llm.ts — copied from `typescript/agent/04-llm-combined/llm.ts` and extended
+// with SINGLE-tool calling (`runWithTool`). Deliberately simple — ONE tool, one
+// round — so the single-tool example stays uncluttered. The multi-tool examples
+// use a richer `llm-multitool.ts` instead.
 //
 //   OPENROUTER_API_KEY set?  → OpenRouter (OPENROUTER_MODEL, default openai/gpt-4o-mini)
 //   otherwise                → local Ollama (OLLAMA_MODEL, default llama3.1:8b — must be
 //                              TOOL-CAPABLE; OLLAMA_URL)
 //
-// `runWithTools(prompt, tools)` does the classic two-round-trip tool flow:
-//   1. ask the model (non-streamed) with the tool schemas; if it requests tools,
-//      run them and feed the results back into the conversation;
-//   2. ask again (streamed) and yield the final answer token by token.
-// It does a SINGLE round of tool calls — enough to show the pattern; multi-step
-// agentic loops are out of scope.
+// runWithTool(prompt, tool):
+//   1. ask the model (non-streamed) with the tool's schema;
+//   2. if it calls the tool, run it and feed the result back;
+//   3. ask again (streamed) and yield the answer token by token.
 
 export interface Tool {
   /** Function name the model calls. */
   name: string;
-  /** What the tool does — the model reads this to decide when to call it. */
+  /** What the tool does — the model reads this to decide whether to call it. */
   description: string;
   /** JSON Schema for the arguments object. */
   parameters: Record<string, unknown>;
@@ -26,20 +24,15 @@ export interface Tool {
 }
 
 export interface LlmClient {
-  /** Human-readable "backend/model", handy for logging. */
   readonly label: string;
-  /** Run one prompt → (optional tool calls) → final answer, streaming the answer. */
-  runWithTools(prompt: string, tools: Tool[]): AsyncGenerator<string>;
+  runWithTool(prompt: string, tool: Tool): AsyncGenerator<string>;
 }
 
-/** Pick a backend from the environment: OpenRouter if a key is present, else Ollama. */
 export function createLlmClient(): LlmClient {
   const apiKey = process.env["OPENROUTER_API_KEY"];
   return apiKey ? openRouter(apiKey) : ollama();
 }
 
-// A chat message in either backend's (compatible) shape. `tool_calls` is passed
-// straight back to the backend that produced it; `tool_call_id` is OpenAI-only.
 interface Msg {
   role: "system" | "user" | "assistant" | "tool";
   content: string;
@@ -47,18 +40,8 @@ interface Msg {
   tool_call_id?: string;
 }
 
-// Both backends accept the OpenAI "tools" schema.
-function toolSchema(tools: Tool[]): unknown[] {
-  return tools.map((t) => ({
-    type: "function",
-    function: { name: t.name, description: t.description, parameters: t.parameters },
-  }));
-}
-
-async function runTool(tools: Tool[], name: string, args: Record<string, unknown>): Promise<string> {
-  const tool = tools.find((t) => t.name === name);
-  if (!tool) return `error: unknown tool '${name}'`;
-  return tool.run(args);
+function schema(tool: Tool): unknown[] {
+  return [{ type: "function", function: { name: tool.name, description: tool.description, parameters: tool.parameters } }];
 }
 
 // --- Ollama -----------------------------------------------------------------
@@ -94,28 +77,30 @@ function ollama(): LlmClient {
 
   return {
     label: `ollama/${model}`,
-    async *runWithTools(prompt, tools) {
+    async *runWithTool(prompt, tool) {
       const messages: Msg[] = [{ role: "user", content: prompt }];
       // Round 1 — non-streamed, for a clean tool_calls array.
       const res = await fetch(`${url}/api/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model, messages, tools: toolSchema(tools), stream: false }),
+        body: JSON.stringify({ model, messages, tools: schema(tool), stream: false }),
       });
       if (!res.ok) throw new Error(`Ollama chat failed: ${res.status} ${res.statusText}`);
       const msg = ((await res.json()) as { message?: OllamaMsg }).message;
       const calls = msg?.tool_calls ?? [];
       if (calls.length === 0) {
-        if (msg?.content) yield msg.content; // answered without a tool
+        if (msg?.content) yield msg.content; // answered without the tool
         return;
       }
-      // Echo the assistant's tool-call message, then append each tool result.
       messages.push({ role: "assistant", content: msg?.content ?? "", tool_calls: calls });
       for (const call of calls) {
-        const result = await runTool(tools, call.function.name, call.function.arguments ?? {});
+        const result =
+          call.function.name === tool.name
+            ? await tool.run(call.function.arguments ?? {})
+            : `error: unknown tool '${call.function.name}'`;
         messages.push({ role: "tool", content: result });
       }
-      // Round 2 — stream the final answer with the tool results in context.
+      // Round 2 — stream the final answer.
       yield* stream(messages);
     },
   };
@@ -158,13 +143,12 @@ function openRouter(apiKey: string): LlmClient {
 
   return {
     label: `openrouter/${model}`,
-    async *runWithTools(prompt, tools) {
+    async *runWithTool(prompt, tool) {
       const messages: Msg[] = [{ role: "user", content: prompt }];
-      // Round 1 — non-streamed.
       const res = await fetch(endpoint, {
         method: "POST",
         headers,
-        body: JSON.stringify({ model, messages, tools: toolSchema(tools), stream: false }),
+        body: JSON.stringify({ model, messages, tools: schema(tool), stream: false }),
       });
       if (!res.ok) throw new Error(`OpenRouter chat failed: ${res.status} ${res.statusText}`);
       const msg = ((await res.json()) as { choices?: { message?: OpenAiMsg }[] }).choices?.[0]?.message;
@@ -181,10 +165,10 @@ function openRouter(apiKey: string): LlmClient {
         } catch {
           /* leave {} */
         }
-        const result = await runTool(tools, call.function.name, args);
+        const result =
+          call.function.name === tool.name ? await tool.run(args) : `error: unknown tool '${call.function.name}'`;
         messages.push({ role: "tool", tool_call_id: call.id, content: result });
       }
-      // Round 2 — stream.
       yield* stream(messages);
     },
   };

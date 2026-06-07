@@ -7,7 +7,7 @@
 // The agent never knows or cares where the answer comes from.
 //
 // Backend + models live in llm.ts (copied from agent/04-llm-combined and
-// extended with `runWithTools`): OPENROUTER_API_KEY set → OpenRouter, else a
+// extended with `runWithTool`): OPENROUTER_API_KEY set → OpenRouter, else a
 // local, tool-capable Ollama (default llama3.1:8b).
 //
 // Connection resolution: $NATS_CONTEXT → $NATS_URL → nats://127.0.0.1:4222
@@ -50,7 +50,7 @@ async function main(): Promise<void> {
       : { servers: "nats://127.0.0.1:4222" };
   const nc = await natsConnect(opts);
 
-  const tools = [calculatorTool(nc)];
+  const calculator = calculatorTool(nc);
 
   const service = new AgentService({
     nc,
@@ -62,7 +62,7 @@ async function main(): Promise<void> {
   });
 
   service.onPrompt(async (envelope, response) => {
-    for await (const token of llm.runWithTools(envelope.prompt, tools)) {
+    for await (const token of llm.runWithTool(envelope.prompt, calculator)) {
       await response.send(token);
     }
   });

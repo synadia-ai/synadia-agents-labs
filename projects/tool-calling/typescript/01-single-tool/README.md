@@ -63,5 +63,5 @@ agent answers in words.
 
 ## Next
 
-- *(coming)* `../02-multi-tool` — several tools the model chooses between
+- [`../02-multi-tool`](../02-multi-tool) — several tools the model chooses between
 - [`agent/04-llm-combined`](../../../../typescript/agent/04-llm-combined) — the `llm.ts` this copied & extended

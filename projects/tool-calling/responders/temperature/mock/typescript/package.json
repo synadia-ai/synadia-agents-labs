@@ -1,0 +1,19 @@
+{
+  "name": "ts-responder-temperature-mock",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Plain-NATS mock temperature responder on tools.temperature (no SDK).",
+  "scripts": {
+    "start": "tsx responder.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@nats-io/transport-node": "^3.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.16.0",
+    "tsx": "^4.19.0",
+    "typescript": "~5.6.0"
+  }
+}
