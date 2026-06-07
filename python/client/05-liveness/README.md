@@ -41,4 +41,5 @@ livelier demo.
 
 ## Next
 
-- caller ladder complete — head to the agent side: [`../../agent/01-echo`](../../agent/01-echo)
+- [`../06-chat`](../06-chat) — chain prompts into an interactive multi-turn chat
+- the agent side: [`../../agent/01-echo`](../../agent/01-echo) → [`reference-agent`](../../agent/reference-agent)
