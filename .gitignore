@@ -30,6 +30,13 @@ __pycache__/
 **/go/*-bridge
 **/go/*-mock
 
+# Local dev journal / cross-session memory — useful working copy, not courseware.
+# (Curated, learner-facing knowledge lives in CLAUDE.md, which IS tracked.)
+memory/
+
+# Verification harness output (transcripts of example runs)
+tests/logs/
+
 # OS / editor cruft
 .DS_Store
 *.log
