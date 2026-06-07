@@ -94,5 +94,5 @@ on the bus.
 
 ## Next
 
-- [`../02-llm-ollama`](../02-llm-ollama) — same shape, but a local LLM writes the reply *(coming soon)*
+- [`../02-llm-ollama`](../02-llm-ollama) — same shape, but a local LLM writes the reply
 - [`../../client/01-discover`](../../client/01-discover) — find this agent from the caller side

@@ -25,9 +25,9 @@ synadia-agents-labs/
 │   │   └── 05-liveness/         🚧 watch agent heartbeats
 │   └── agent/                   # host side — programs that ARE agents
 │       ├── 01-echo/             ✅ the smallest possible agent
-│       ├── 02-llm-ollama/       🚧 answer with a local LLM (Ollama)
-│       ├── 03-llm-openrouter/   🚧 answer with a hosted LLM (OpenRouter)
-│       ├── 04-llm-combined/     🚧 Ollama OR OpenRouter — the reusable base
+│       ├── 02-llm-ollama/       ✅ answer with a local LLM (Ollama)
+│       ├── 03-llm-openrouter/   ✅ answer with a hosted LLM (OpenRouter)
+│       ├── 04-llm-combined/     ✅ Ollama OR OpenRouter — the reusable base
 │       └── reference-agent/     🚧 spec reference agent (a target for clients)
 ├── python/                      🚧 full parity with the TypeScript ladder
 ├── projects/                    # bigger, self-contained, sometimes multi-language
@@ -78,9 +78,11 @@ These shape every folder:
 
 ## Environment variables
 
-Configuration is by environment variable, and the names are **uniform across
-every example**. Nothing is required — the defaults connect to a local server.
-Each example's README lists the subset it actually reads.
+Configuration is by environment variable. Our connection and agent variables
+share a **`NATS_` prefix**; third-party tool variables (Ollama, OpenRouter) keep
+their **conventional, un-prefixed names** so they interoperate with whatever you
+already have configured. Nothing is required — the defaults connect to a local
+server. Each example's README lists the subset it reads.
 
 **Connection** — every example:
 
@@ -99,14 +101,15 @@ Each example's README lists the subset it actually reads.
 
 The `<agent>` token (e.g. `echo`) is fixed per example; it's what the example *is*.
 
-**LLM backend** — the LLM-powered agent examples (`02-llm-*` onward):
+**LLM backend** — the LLM-powered agent examples (`02-llm-*` onward). These keep
+their conventional, un-prefixed names:
 
-| Variable                  | Default                  | Purpose |
-| ------------------------- | ------------------------ | ------- |
-| `NATS_OLLAMA_URL`         | `http://localhost:11434` | Base URL of a local [Ollama](https://ollama.com). |
-| `NATS_OLLAMA_MODEL`       | _(per example)_          | Ollama model name. |
-| `NATS_OPENROUTER_API_KEY` | _(unset)_                | API key for [OpenRouter](https://openrouter.ai) — required by the OpenRouter examples. |
-| `NATS_OPENROUTER_MODEL`   | _(per example)_          | OpenRouter model name. |
+| Variable             | Default                  | Purpose |
+| -------------------- | ------------------------ | ------- |
+| `OLLAMA_URL`         | `http://localhost:11434` | Base URL of a local [Ollama](https://ollama.com). |
+| `OLLAMA_MODEL`       | _(per example)_          | Ollama model name. |
+| `OPENROUTER_API_KEY` | _(unset)_                | API key for [OpenRouter](https://openrouter.ai) — required by the OpenRouter examples. |
+| `OPENROUTER_MODEL`   | _(per example)_          | OpenRouter model name. |
 
 ## Prerequisites
 
