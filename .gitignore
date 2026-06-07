@@ -24,8 +24,10 @@ __pycache__/
 .venv/
 .uv/
 
-# Go — responders are run with `go run .`; ignore any locally-built binaries
+# Go — run with `go run .`; ignore any locally-built binaries (named per module)
 **/go/*-responder
+**/go/*-bridge
+**/go/*-mock
 
 # OS / editor cruft
 .DS_Store

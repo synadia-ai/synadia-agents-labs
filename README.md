@@ -31,8 +31,8 @@ synadia-agents-labs/
 │       └── reference-agent/     ✅ spec reference agent (a target for clients)
 ├── python/                      🚧 full parity with the TypeScript ladder
 ├── projects/                    # bigger, self-contained, sometimes multi-language
-│   ├── tool-calling/            🚧 agents whose tools are answered over NATS
-│   └── edge-sensor/             🚧 cross-domain tool call (TS agent + Go bridge)
+│   ├── tool-calling/            ✅ tools over NATS: calc/time/weather/inventory/KV-memory; single·multi·loop
+│   └── edge-sensor/             ✅ cross-domain tool call (TS agent + Go bridge + mock)
 ├── infra/                       🚧 one-command local NATS + LLM
 └── docs/                        🚧 protocol primer & deeper guides
 ```
