@@ -54,7 +54,8 @@ Two sides of the protocol — **clients** (callers) and **agents** (hosts) — p
 
 ### 🧑‍💻 Client ladder — the caller side
 
-`typescript/client/` — small numbered steps; any client works against any agent.
+`typescript/client/` and `python/client/` — the same small numbered steps in
+both languages; any client works against any agent.
 
 | # | Example | Level | What it does |
 |---|---------|-------|--------------|
@@ -63,12 +64,14 @@ Two sides of the protocol — **clients** (callers) and **agents** (hosts) — p
 | 03 | **prompt-attachment** | intermediate | send a file with a prompt; the SDK enforces `max_payload` / `attachments_ok` *before* any bytes leave |
 | 04 | **query-reply** | intermediate | answer an agent's clarifying question mid-stream |
 | 05 | **liveness** | intermediate | watch agents' heartbeats and online/offline status |
+| 06 | **chat** | intermediate | an interactive multi-turn REPL — string prompts into a conversation |
 
-*Together these are the whole caller API: discover → prompt → attach → answer queries → track liveness.*
+*Together these are the whole caller API: discover → prompt → attach → answer queries → track liveness → chat.*
 
 ### 🤖 Agent ladder — the host side
 
-`typescript/agent/` — each is the one before it, plus a little more.
+`typescript/agent/` and `python/agent/` — each is the one before it, plus a
+little more (the same ladder in both languages).
 
 | # | Example | Level | What it does |
 |---|---------|-------|--------------|
@@ -80,8 +83,8 @@ Two sides of the protocol — **clients** (callers) and **agents** (hosts) — p
 
 *The lesson hiding in this ladder: the **shape never changes** — an agent is just
 a function from a prompt to a streamed reply (`onPrompt`); only the body differs.
-`04-llm-combined` factors model access into `llm.ts`, which the tool-calling
-agents then **copy and extend**.*
+`04-llm-combined` factors model access into `llm.ts` (`llm.py` in Python), which
+the tool-calling agents then **copy and extend**.*
 
 A taste — the echo agent, driven by `02-prompt-text` or the `nats` CLI:
 
@@ -111,8 +114,8 @@ any language. Swap the responder's language, or swap a stub for a real API, and
 | **memory** · `tools.memory.*` | TS + **JetStream KV** | persistent remember / recall / list |
 
 **The agents** are a deliberate progression — one tool → **many** tools (the
-model chooses) → many **steps** (it chains them) → **state** (it remembers)
-(`projects/tool-calling/typescript/`):
+model chooses) → many **steps** (it chains them) → **state** (it remembers) — in
+both `projects/tool-calling/typescript/` and `projects/tool-calling/python/`:
 
 #### 01 · single tool
 
@@ -207,7 +210,8 @@ Every example's README has a **"How it works"** section that walks through the c
 
 **Prerequisites**
 
-- **Node.js 20+** — examples run via [`tsx`](https://github.com/privatenumber/tsx); **Bun** also works.
+- **Node.js 20+** — TypeScript examples run via [`tsx`](https://github.com/privatenumber/tsx); **Bun** also works.
+- **[uv](https://docs.astral.sh/uv/)** — for the Python examples (`uv run python …`); it builds a per-folder venv automatically.
 - **A NATS server** — a local `nats-server`, a `nats` CLI context, or a URL (NGS / synadia-cloud).
   The JetStream memory example needs `nats-server -js`.
 - **For LLM examples** — a local [Ollama](https://ollama.com) (a tool-capable
@@ -224,13 +228,16 @@ cd typescript/agent/01-echo     && npm install && npm start
 cd typescript/client/01-discover && npm install && npm start   # → finds echo/<you>/main
 ```
 
+> **Python?** The same two steps with uv: `cd python/agent/01-echo && uv run python agent.py`,
+> then `cd python/client/01-discover && uv run python client.py`.
+
 Every example folder has its own README with run steps and a "try it" section.
 
 ## How it's organized
 
-- **`typescript/`** (and soon **`python/`**) — the **ladder**: small,
+- **`typescript/`** and **`python/`** — the **ladder** in each language: small,
   single-language lessons, split by role into `client/` (callers) and `agent/`
-  (hosts).
+  (hosts). The two are kept at parity, one-for-one.
 - **`projects/`** — bigger, self-contained demos (`tool-calling`, `edge-sensor`),
   sometimes multi-language.
 - **`responders/`** (inside a project) — plain-NATS tool backends; **not** the
@@ -242,9 +249,12 @@ Every example folder has its own README with run steps and a "try it" section.
    `pyproject.toml`, its own README, all of its code in the folder — copy one out
    and it still runs. A little duplication is the price of clarity.
 2. **Pinned, published SDKs.** Examples depend on `@synadia-ai/agents` & friends
-   from npm — never a path back to the SDK source. (Current pin: `^0.5.2`.)
-3. **Role-based filenames.** `agent.ts` (a host), `client.ts` (a caller),
-   `responder.ts` (a plain-NATS tool backend), `llm.ts` (the model client).
+   from npm (TS) and `synadia-ai-agents` & friends from PyPI (Python) — never a
+   path back to the SDK source. (Current pins: npm `^0.5.2`; PyPI
+   `synadia-ai-agents>=0.7`, `synadia-ai-agent-service>=0.4`.)
+3. **Role-based filenames.** `agent.{ts,py}` (a host), `client.{ts,py}` (a
+   caller), `responder.{ts,py}` (a plain-NATS tool backend), `llm.{ts,py}` (the
+   model client).
 4. **Reuse is copy-forward.** A later example carries its *own copy* of a shared
    file (e.g. `llm.ts`) with a note pointing back — locality beats DRY in a
    teaching repo.
@@ -293,12 +303,15 @@ un-prefixed names:
 ```
 synadia-agents-labs/
 ├── typescript/
-│   ├── client/   01-discover · 02-prompt-text · 03-prompt-attachment · 04-query-reply · 05-liveness
+│   ├── client/   01-discover · 02-prompt-text · 03-prompt-attachment · 04-query-reply · 05-liveness · 06-chat
 │   └── agent/    01-echo · 02-llm-ollama · 03-llm-openrouter · 04-llm-combined · reference-agent
-├── python/                      🚧 full parity with the TypeScript ladder
+├── python/                      ✅ full parity with the TypeScript ladder
+│   ├── client/   01-discover · 02-prompt-text · 03-prompt-attachment · 04-query-reply · 05-liveness · 06-chat
+│   └── agent/    01-echo · 02-llm-ollama · 03-llm-openrouter · 04-llm-combined · reference-agent
 ├── projects/
 │   ├── tool-calling/
 │   │   ├── typescript/  01-single-tool · 02-multi-tool · 03-tool-loop · 04-memory
+│   │   ├── python/      01-single-tool · 02-multi-tool · 03-tool-loop · 04-memory
 │   │   └── responders/  calculator · time · temperature(mock+live) · inventory · memory(JetStream KV)
 │   └── edge-sensor/     agent (TS) · bridge (Go) · mock-sensor (Go)
 ├── infra/                       🚧 one-command local NATS + LLM
