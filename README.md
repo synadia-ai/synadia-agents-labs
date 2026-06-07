@@ -6,7 +6,7 @@ the SDKs by reading and running small, self-contained programs.
 > **Everything here runs on your machine.** Point an agent at a local
 > [Ollama](https://ollama.com) model, or at [OpenRouter](https://openrouter.ai)
 > with an API key — *same code, one env var*. No cloud required (though it all
-> works against NGS / synadia-cloud too). TypeScript today; Python on the way.
+> works against NGS / synadia-cloud too). All examples in TypeScript and Python.
 
 An **agent** is a service on NATS that answers prompts; a **client** discovers
 and prompts agents; replies **stream** back over NATS. This repo covers both
