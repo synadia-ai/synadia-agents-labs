@@ -1,0 +1,9 @@
+[project]
+name = "py-client-discover"
+version = "0.1.0"
+description = "01 · Discover — list every agent reachable on the NATS system."
+requires-python = ">=3.11"
+dependencies = ["synadia-ai-agents>=0.7"]
+
+[tool.uv]
+package = false

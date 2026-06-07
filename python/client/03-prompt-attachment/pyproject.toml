@@ -1,0 +1,9 @@
+[project]
+name = "py-client-prompt-attachment"
+version = "0.1.0"
+description = "03 · Prompt (attachment) — send a file with local pre-flight guards."
+requires-python = ">=3.11"
+dependencies = ["synadia-ai-agents>=0.7"]
+
+[tool.uv]
+package = false

@@ -1,0 +1,9 @@
+[project]
+name = "py-client-prompt-text"
+version = "0.1.0"
+description = "02 · Prompt (text) — send a prompt and stream the reply."
+requires-python = ">=3.11"
+dependencies = ["synadia-ai-agents>=0.7"]
+
+[tool.uv]
+package = false

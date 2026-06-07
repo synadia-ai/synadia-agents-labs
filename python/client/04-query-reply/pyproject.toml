@@ -1,0 +1,9 @@
+[project]
+name = "py-client-query-reply"
+version = "0.1.0"
+description = "04 · Query / reply — answer an agent's mid-stream questions."
+requires-python = ">=3.11"
+dependencies = ["synadia-ai-agents>=0.7"]
+
+[tool.uv]
+package = false
