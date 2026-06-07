@@ -1,0 +1,9 @@
+[project]
+name = "temperature-responder"
+version = "0.1.0"
+description = "Plain-NATS mock temperature responder on tools.temperature (no SDK)."
+requires-python = ">=3.11"
+dependencies = ["nats-py>=2.6"]
+
+[tool.uv]
+package = false

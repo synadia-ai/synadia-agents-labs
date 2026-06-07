@@ -25,8 +25,7 @@ reply   : the temperature as a string, e.g. "19°C"   (or "error: …")
 ```sh
 cd mock/typescript && npm install && npm start
 # …or:  cd mock/go && go run .
-# …or:  cd mock/python && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt \
-#         && .venv/bin/python responder.py
+# …or:  cd mock/python && uv run python responder.py
 ```
 
 **Run the live (Open-Meteo) version** instead — same subject, real data, no key:

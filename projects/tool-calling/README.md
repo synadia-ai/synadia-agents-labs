@@ -46,8 +46,7 @@ Three terminals, all pointing at the same NATS:
 # 1. a responder — pick ONE language:
 cd responders/calculator/typescript && npm install && npm start
 #   …or:  cd responders/calculator/go && go run .
-#   …or:  cd responders/calculator/python && python3 -m venv .venv \
-#           && .venv/bin/pip install -r requirements.txt && .venv/bin/python responder.py
+#   …or:  cd responders/calculator/python && uv run python responder.py
 
 # 2. the agent (tool-capable LLM: local Ollama llama3.1:8b, or set OPENROUTER_API_KEY):
 cd typescript/01-single-tool && npm install && npm start

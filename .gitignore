@@ -8,6 +8,7 @@ bun.lockb
 bun.lock
 yarn.lock
 pnpm-lock.yaml
+uv.lock
 
 # Build / TypeScript
 dist/

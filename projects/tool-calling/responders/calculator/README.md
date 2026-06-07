@@ -19,9 +19,8 @@ cd typescript && npm install && npm start
 # Go
 cd go && go run .
 
-# Python
-cd python && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt \
-  && .venv/bin/python responder.py
+# Python (uv)
+cd python && uv run python responder.py
 ```
 
 **Test it without an agent** — any NATS client works:
