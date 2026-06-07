@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Lockfiles — each example installs independently; keep the tree light.
+# (Re-enable if a workshop needs byte-for-byte reproducibility.)
+package-lock.json
+bun.lockb
+bun.lock
+yarn.lock
+pnpm-lock.yaml
+
+# Build / TypeScript
+dist/
+*.tsbuildinfo
+
+# Env & secrets (ship .env.example, never a real .env)
+.env
+.env.*
+!.env.example
+
+# Python (for the parity ladder, later)
+__pycache__/
+*.py[cod]
+.venv/
+.uv/
+
+# OS / editor cruft
+.DS_Store
+*.log
+.idea/
+.vscode/
