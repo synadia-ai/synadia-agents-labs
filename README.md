@@ -3,78 +3,255 @@
 Hands-on, runnable examples for the **Synadia Agent Protocol for NATS** — learn
 the SDKs by reading and running small, self-contained programs.
 
-This repo is **courseware**: it accompanies Synadia workshops and trainings, and
-it also stands on its own as a self-study ground. It is deliberately
-**independent** of the SDK source — every example pins the **published** SDK
-packages from npm / PyPI, so nothing here depends on a local checkout.
+> **Everything here runs on your machine.** Point an agent at a local
+> [Ollama](https://ollama.com) model, or at [OpenRouter](https://openrouter.ai)
+> with an API key — *same code, one env var*. No cloud required (though it all
+> works against NGS / synadia-cloud too). TypeScript today; Python on the way.
 
-> The protocol **spec** lives in
-> [`synadia-ai/synadia-agent-sdk-docs`](https://github.com/synadia-ai/synadia-agent-sdk-docs).
-> That's the source of truth for wire shape; these labs show how to *use* it.
+An **agent** is a service on NATS that answers prompts; a **client** discovers
+and prompts agents; replies **stream** back over NATS. This repo covers both
+sides — from a five-line echo agent to LLM agents that **call tools**,
+**remember** things in JetStream KV, and reach **sensors across NATS domains**.
 
-## What's inside
+It's courseware: independent of the SDK source, pinning the **published** SDK
+packages, so every folder is something you can copy out and run.
+
+**Learn by doing.** Every file is heavily commented, and every folder has its own
+README that walks through *how it works*. The idea is simple: **read it, run it,
+then tweak it.**
+
+> The prompts and answers shown below are **real** — captured running these
+> examples locally against Ollama (`llama3.1:8b` / `gpt-oss`).
+
+**New here? Climb the ladder.** Start with `agent/01-echo` + `client/01-discover`,
+then go up the agent ladder one rung at a time — each rung adds exactly one new
+idea — and finish in `projects/`, where everything comes together.
+
+## Concepts you'll learn
+
+A one-glance map of what these examples teach:
+
+- **Discovery** — find every agent on the bus and what it advertises
+- **Streaming** — replies arrive token by token
+- **Attachments** — send files, with local `max_payload` / `attachments_ok` guards
+- **Mid-stream queries** — the agent asks, the caller answers, the agent continues
+- **Liveness** — heartbeats and online/offline tracking
+- **Building agents** — `AgentService` and the `onPrompt` handler
+- **LLM integration** — stream from **Ollama** *or* **OpenRouter** with the same code
+- **Tool-calling** — a tool that's just an `nc.request`: one tool, many (the model *chooses*), and multi-step *chains*
+- **Polyglot backends** — tool responders in TypeScript, Go, and Python — interchangeable
+- **Persistent state** — agent memory in a **JetStream KV** bucket (survives restarts)
+- **Cross-domain** — a tool call that bridges two separate NATS systems
+
+Difficulty hints below: **beginner** · **intermediate** · **advanced**.
+
+---
+
+## What's inside — a guided tour
+
+Two sides of the protocol — **clients** (callers) and **agents** (hosts) — plus
+**responders**: ordinary NATS programs (any language) that back agent tools.
+
+### 🧑‍💻 Client ladder — the caller side
+
+`typescript/client/` — small numbered steps; any client works against any agent.
+
+| # | Example | Level | What it does |
+|---|---------|-------|--------------|
+| 01 | **discover** | beginner | list every agent on the bus and the metadata it advertises |
+| 02 | **prompt-text** | beginner | send a prompt, stream the reply token by token |
+| 03 | **prompt-attachment** | intermediate | send a file with a prompt; the SDK enforces `max_payload` / `attachments_ok` *before* any bytes leave |
+| 04 | **query-reply** | intermediate | answer an agent's clarifying question mid-stream |
+| 05 | **liveness** | intermediate | watch agents' heartbeats and online/offline status |
+
+*Together these are the whole caller API: discover → prompt → attach → answer queries → track liveness.*
+
+### 🤖 Agent ladder — the host side
+
+`typescript/agent/` — each is the one before it, plus a little more.
+
+| # | Example | Level | What it does |
+|---|---------|-------|--------------|
+| 01 | **echo** | beginner | the smallest possible agent — replies `echo: <your text>` |
+| 02 | **llm-ollama** | beginner | stream a **local** model's answer (Ollama) |
+| 03 | **llm-openrouter** | beginner | stream a **hosted** model's answer (OpenRouter) |
+| 04 | **llm-combined** | intermediate | auto-pick Ollama **or** OpenRouter — the reusable base later agents build on |
+| — | **reference-agent** | beginner | the SDK's own spec-compliant agent, ready to run as a target |
+
+*The lesson hiding in this ladder: the **shape never changes** — an agent is just
+a function from a prompt to a streamed reply (`onPrompt`); only the body differs.
+`04-llm-combined` factors model access into `llm.ts`, which the tool-calling
+agents then **copy and extend**.*
+
+A taste — the echo agent, driven by `02-prompt-text` or the `nats` CLI:
 
 ```
-synadia-agents-labs/
-├── typescript/
-│   ├── client/                  # caller side — programs that USE agents
-│   │   ├── 01-discover/         ✅ find agents on the bus
-│   │   ├── 02-prompt-text/      ✅ stream a text reply
-│   │   ├── 03-prompt-attachment/✅ send a file with a prompt
-│   │   ├── 04-query-reply/      ✅ answer an agent's mid-stream question
-│   │   └── 05-liveness/         ✅ watch agent heartbeats
-│   └── agent/                   # host side — programs that ARE agents
-│       ├── 01-echo/             ✅ the smallest possible agent
-│       ├── 02-llm-ollama/       ✅ answer with a local LLM (Ollama)
-│       ├── 03-llm-openrouter/   ✅ answer with a hosted LLM (OpenRouter)
-│       ├── 04-llm-combined/     ✅ Ollama OR OpenRouter — the reusable base
-│       └── reference-agent/     ✅ spec reference agent (a target for clients)
-├── python/                      🚧 full parity with the TypeScript ladder
-├── projects/                    # bigger, self-contained, sometimes multi-language
-│   ├── tool-calling/            ✅ tools over NATS: calc/time/weather/inventory/KV-memory; single·multi·loop
-│   └── edge-sensor/             ✅ cross-domain tool call (TS agent + Go bridge + mock)
-├── infra/                       🚧 one-command local NATS + LLM
-└── docs/                        🚧 protocol primer & deeper guides
+"say hi in five words"   →   echo: say hi in five words
 ```
 
-✅ available today · 🚧 planned
+Swap in `02-llm-ollama` and a real model writes the reply instead.
+
+---
+
+## 🛠️ Project: tool-calling — give an LLM tools, backed by NATS
+
+The heart of the repo. An agent gets **tools**; each tool's whole body is a
+single `nc.request(subject)`. A separate **responder** answers — and it can be in
+any language. Swap the responder's language, or swap a stub for a real API, and
+**the agent never changes a line**.
+
+**The tools** (`projects/tool-calling/responders/`):
+
+| Tool · subject | Backend | Returns |
+|---|---|---|
+| **calculator** · `tools.calculator` | TS · Go · Python | arithmetic the LLM shouldn't trust itself with |
+| **time** · `tools.time` | TS · Go · Python | the current UTC time (the model can't know it) |
+| **temperature** · `tools.temperature` | mock: TS·Go·Python — **live: TS** | °C for a city: a deterministic stub **or** real [Open-Meteo](https://open-meteo.com) (no key) |
+| **inventory** · `tools.inventory` | TS | stock + price for a SKU — *your business data as a tool* |
+| **memory** · `tools.memory.*` | TS + **JetStream KV** | persistent remember / recall / list |
+
+**The agents** are a deliberate progression — one tool → **many** tools (the
+model chooses) → many **steps** (it chains them) → **state** (it remembers)
+(`projects/tool-calling/typescript/`):
+
+#### 01 · single tool
+
+*intermediate · agent with one tool*
+
+The simplest flow — one tool. A multiplication too big for the model to fake:
+
+> **"What's 4823 × 7919?"** → calls `calculate` → **38 193 337** ✅
+> *(the responder did the math — TypeScript, Go, and Python responders all give the same answer)*
+
+#### 02 · multi-tool — the model *chooses*
+
+*intermediate · the model selects among tools*
+
+Four tools; the model routes to the right one, or none:
+
+| Ask it… | It calls | Answer |
+|---|---|---|
+| "What is 19 × 23?" | `calculate` | **437** |
+| "How warm is it in Tokyo?" | `get_temperature` | **27 °C** |
+| "What time is it?" | `get_current_time` | **"It's 8:20 PM on June 7, 2026"** |
+| "How many SKU-42 are in stock?" | `lookup_inventory` | **128, at $19.00 each** |
+| "Hi, how are you?" | *(nothing)* | just chats back |
+
+#### 03 · tool loop — *multi-step* chaining
+
+*advanced · multi-step tool chaining*
+
+The model calls a tool, reads the result, calls another, then answers:
+
+| Ask it… | It chains | Answer |
+|---|---|---|
+| "How much warmer is Berlin than Reykjavík?" | `temperature`(Berlin)=19, `temperature`(Reykjavík)=4, `calculate`(19−4) | **"Berlin is about 15 °C warmer."** |
+| "What's the total value of 12 units of SKU-42?" | `inventory`(SKU-42)→$19, `calculate`(12×19) | **"$228.00"** |
+
+#### 04 · persistent memory (JetStream KV) ⭐
+
+*advanced · agent + JetStream KV*
+
+The headline. The agent is **stateless**, but its memory is a NATS **KV bucket** —
+it survives restarts and is shared by every agent instance. No database to run.
+
+```
+"Remember that my favorite color is blue."     →  stored
+"What's my favorite color?"   (a new prompt)   →  blue            ← recalled from KV
+"List everything you remember about me."       →  favorite_color = blue
+                                                  city_of_residence = Berlin
+```
+
+Restart the agent and ask again — it still knows. Watch the bucket live with
+`nats kv watch agent_memory`, or read it with `nats kv get agent_memory <key>`.
+
+---
+
+## 🌉 Project: edge-sensor — a tool that crosses NATS systems
+
+*advanced · agent + Go bridge spanning two NATS systems*
+
+An agent on a **cloud** NATS reads a sensor on a **separate edge** NATS, through
+a Go microservice that bridges the two. The agent holds one connection and no
+idea where the data lives.
+
+```
+agent (cloud NATS) ──read_chip_temp──▶ bridge ──▶ sensor (edge NATS)
+```
+
+> **"What's the chip temperature, and is it overheating?"**
+> → **"It's about 45 °C — below the 80 °C limit, so it isn't overheating."**
+> *(meanwhile the bridge logs `chip_temp -> 45.0` as the read crosses domains)*
+
+Make the chip heat up (`MOCK_RISE_C_PER_S=2`) and the verdict flips. The point:
+your existing edge infrastructure becomes an agent capability with **zero
+coupling** — the agent just calls a subject.
+
+---
+
+## Learn by doing
+
+These aren't just demos — they're starting points. A few things to try:
+
+- **Swap a responder's language** — run the Go calculator instead of the TypeScript one; the agent can't tell the difference.
+- **Swap a stub for reality** — replace the mock temperature with the live Open-Meteo one (same subject, real data).
+- **Add your own tool** — copy a responder, then give an agent a new tool whose body is a single `nc.request`.
+- **Change the model** — set `OPENROUTER_API_KEY` and the same agent talks to a hosted model instead of Ollama.
+- **Watch the bus** — run `nats micro ls` while a tool agent is up, or `nats kv watch agent_memory` while it remembers.
+
+Every example's README has a **"How it works"** section that walks through the code.
+
+---
+
+## Run it yourself
+
+**Prerequisites**
+
+- **Node.js 20+** — examples run via [`tsx`](https://github.com/privatenumber/tsx); **Bun** also works.
+- **A NATS server** — a local `nats-server`, a `nats` CLI context, or a URL (NGS / synadia-cloud).
+  The JetStream memory example needs `nats-server -js`.
+- **For LLM examples** — a local [Ollama](https://ollama.com) (a tool-capable
+  model like `llama3.1:8b` for tool-calling) **or** an `OPENROUTER_API_KEY`.
+- The **[`nats` CLI](https://github.com/nats-io/natscli)** is handy for poking at agents and KV buckets.
+
+**Your first agent + a client** — two terminals:
+
+```sh
+# terminal 1 — start the echo agent
+cd typescript/agent/01-echo     && npm install && npm start
+
+# terminal 2 — discover it on the bus
+cd typescript/client/01-discover && npm install && npm start   # → finds echo/<you>/main
+```
+
+Every example folder has its own README with run steps and a "try it" section.
 
 ## How it's organized
 
-- **`typescript/` and `python/`** — the **ladder**: small, single-language
-  lessons, split by protocol role into `client/` (callers) and `agent/` (hosts).
-  Start here.
-- **`projects/`** — bigger, self-contained demos that combine pieces, sometimes
-  across languages (e.g. an agent whose tool is answered by a Go program).
-- **`infra/`** — *(coming)* a one-command local environment (NATS + an LLM) so
-  the LLM examples run with zero external setup.
+- **`typescript/`** (and soon **`python/`**) — the **ladder**: small,
+  single-language lessons, split by role into `client/` (callers) and `agent/`
+  (hosts).
+- **`projects/`** — bigger, self-contained demos (`tool-calling`, `edge-sensor`),
+  sometimes multi-language.
+- **`responders/`** (inside a project) — plain-NATS tool backends; **not** the
+  SDK, deliberately polyglot.
 
 ## Conventions (read once)
 
-These shape every folder:
-
 1. **Every example is self-contained.** Its own `package.json` /
-   `pyproject.toml`, its own README, all of its code in the folder. Copy one
-   example out of this repo and it still runs. We accept a little duplication as
-   the price of clarity — you can always see *exactly* what an example uses.
-2. **Pinned, published SDKs.** Examples depend on `@synadia-ai/agents` &
-   friends from npm — never a relative path back to the SDK source. (Current
-   pin: `^0.5.2`.)
-3. **Role-based filenames.** The runnable file is named for its protocol role:
-   `agent.ts` (a host), `client.ts` (a caller), later `responder.ts` (a
-   plain-NATS tool backend). Open the file whose name matches what you're
-   learning.
-4. **Connection resolution is identical everywhere**, in precedence order:
-   1. `NATS_CONTEXT` — a [NATS CLI context](https://docs.nats.io/using-nats/nats-tools/nats_cli) name
-   2. `NATS_URL` — a raw URL (credentials in the userinfo are honored)
-   3. `nats://127.0.0.1:4222` — localhost fallback
+   `pyproject.toml`, its own README, all of its code in the folder — copy one out
+   and it still runs. A little duplication is the price of clarity.
+2. **Pinned, published SDKs.** Examples depend on `@synadia-ai/agents` & friends
+   from npm — never a path back to the SDK source. (Current pin: `^0.5.2`.)
+3. **Role-based filenames.** `agent.ts` (a host), `client.ts` (a caller),
+   `responder.ts` (a plain-NATS tool backend), `llm.ts` (the model client).
+4. **Reuse is copy-forward.** A later example carries its *own copy* of a shared
+   file (e.g. `llm.ts`) with a note pointing back — locality beats DRY in a
+   teaching repo.
 5. **Clients and agents are decoupled.** Any client works against any agent —
-   that's what discovery is *for*. The READMEs tell you which agent to start in
-   another terminal; nothing is wired together in code.
-6. **Reuse is copy-forward.** When a later example builds on an earlier one
-   (e.g. the tool-calling agent builds on the combined-LLM agent), it carries
-   its *own copy* of the shared file with a note pointing back. Locality beats
-   DRY in a teaching repo: one folder, one complete program to read.
+   that's what discovery is for.
+6. **Uniform connection resolution**, everywhere: `NATS_CONTEXT` → `NATS_URL` →
+   `nats://127.0.0.1:4222`.
 
 ## Environment variables
 
@@ -101,45 +278,36 @@ server. Each example's README lists the subset it reads.
 
 The `<agent>` token (e.g. `echo`) is fixed per example; it's what the example *is*.
 
-**LLM backend** — the LLM-powered agent examples (`02-llm-*` onward). These keep
-their conventional, un-prefixed names:
+**LLM backend** — the LLM-powered agent examples. These keep their conventional,
+un-prefixed names:
 
 | Variable             | Default                  | Purpose |
 | -------------------- | ------------------------ | ------- |
 | `OLLAMA_URL`         | `http://localhost:11434` | Base URL of a local [Ollama](https://ollama.com). |
-| `OLLAMA_MODEL`       | _(per example)_          | Ollama model name. |
+| `OLLAMA_MODEL`       | _(per example)_          | Ollama model name (use a tool-capable model — e.g. `llama3.1:8b`, `gpt-oss` — for tool examples). |
 | `OPENROUTER_API_KEY` | _(unset)_                | API key for [OpenRouter](https://openrouter.ai) — required by the OpenRouter examples. |
 | `OPENROUTER_MODEL`   | _(per example)_          | OpenRouter model name. |
 
-## Prerequisites
+## Repository layout
 
-- **Node.js 20+** — examples run via [`tsx`](https://github.com/privatenumber/tsx).
-  **Bun** also works (`bun agent.ts`).
-- **A NATS server to connect to.** Any of: a `nats` CLI context, a URL (e.g.
-  NGS / synadia-cloud), or a local `nats-server` on `127.0.0.1:4222`.
-- The **[`nats` CLI](https://github.com/nats-io/natscli)** is handy for poking
-  at agents directly.
-- LLM examples additionally need **Ollama** (local) and/or an **OpenRouter API
-  key** — documented per example.
-
-## Quickstart
-
-Run your first agent and discover it — two terminals:
-
-```sh
-# Terminal 1 — start the echo agent
-cd typescript/agent/01-echo
-npm install && npm start
-# → echo agent listening on agents.prompt.echo.<you>.main
-
-# Terminal 2 — discover what's on the bus
-cd typescript/client/01-discover
-npm install && npm start
-# → found 1 agent(s):  echo/<you>/main ...
+```
+synadia-agents-labs/
+├── typescript/
+│   ├── client/   01-discover · 02-prompt-text · 03-prompt-attachment · 04-query-reply · 05-liveness
+│   └── agent/    01-echo · 02-llm-ollama · 03-llm-openrouter · 04-llm-combined · reference-agent
+├── python/                      🚧 full parity with the TypeScript ladder
+├── projects/
+│   ├── tool-calling/
+│   │   ├── typescript/  01-single-tool · 02-multi-tool · 03-tool-loop · 04-memory
+│   │   └── responders/  calculator · time · temperature(mock+live) · inventory · memory(JetStream KV)
+│   └── edge-sensor/     agent (TS) · bridge (Go) · mock-sensor (Go)
+├── infra/                       🚧 one-command local NATS + LLM
+└── docs/                        🚧 protocol primer & deeper guides
 ```
 
-Both default to `nats://127.0.0.1:4222`; set `NATS_CONTEXT` or `NATS_URL` to
-point elsewhere (e.g. your synadia-cloud context).
+> The **protocol spec** lives in
+> [`synadia-ai/synadia-agent-sdk-docs`](https://github.com/synadia-ai/synadia-agent-sdk-docs)
+> — the source of truth for wire shape; these labs show how to *use* it.
 
 ## License
 
