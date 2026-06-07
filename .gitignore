@@ -24,6 +24,9 @@ __pycache__/
 .venv/
 .uv/
 
+# Go — responders are run with `go run .`; ignore any locally-built binaries
+**/go/*-responder
+
 # OS / editor cruft
 .DS_Store
 *.log

@@ -1,0 +1,69 @@
+# Project · tool-calling
+
+> Give an LLM agent a **tool**, and make that tool's whole body a single NATS
+> request. A separate **responder** — in any language — answers it. The agent
+> never knows where the answer comes from; that separation is the point.
+
+```
+agent (LLM)  ──calls tool──▶  nc.request("tools.calculator", …)  ──▶  responder (TS / Go / Python)
+```
+
+## What's here
+
+- **`typescript/01-single-tool/`** — an agent with ONE tool (`calculate`), backed
+  by the subject `tools.calculator`. The tool body is one `nc.request(...)`.
+- **`responders/`** — plain-NATS request/reply services that answer the tool
+  subjects. **Not** the agent SDK — just NATS. One per language, fully
+  interchangeable: run **any one**.
+- *(coming)* `typescript/02-multi-tool/` (the model chooses between tools), a
+  `temperature` scenario, and `python/` parity.
+
+## The idea
+
+The agent holds only an LLM and a NATS connection. When the model decides to use
+a tool, the agent makes a single `nc.request(subject, args)`. Whatever is
+listening on that subject answers — a TypeScript script, a Go binary, a Python
+process, or a microservice three data-centres away. Swap the responder's
+language and the agent doesn't change a line.
+
+The LLM plumbing — the two-round-trip tool flow, backend-agnostic over Ollama
+and OpenRouter — lives in the agent's `llm.ts`, **copied forward** from
+[`../../typescript/agent/04-llm-combined`](../../typescript/agent/04-llm-combined)
+and extended with `runWithTools`.
+
+## Run it (calculator)
+
+Three terminals, all pointing at the same NATS:
+
+```sh
+# 1. a responder — pick ONE language:
+cd responders/calculator/typescript && npm install && npm start
+#   …or:  cd responders/calculator/go && go run .
+#   …or:  cd responders/calculator/python && python3 -m venv .venv \
+#           && .venv/bin/pip install -r requirements.txt && .venv/bin/python responder.py
+
+# 2. the agent (tool-capable LLM: local Ollama llama3.1:8b, or set OPENROUTER_API_KEY):
+cd typescript/01-single-tool && npm install && npm start
+
+# 3. prompt it:
+cd ../../../typescript/client/02-prompt-text && npm install \
+  && npm start -- "What is 23 times 19?"
+```
+
+The agent calls `calculate(23, "*", 19)`, the responder replies `437`, and the
+agent answers in words.
+
+## Subjects (the tool contract)
+
+| Subject            | Request                                        | Reply                       |
+| ------------------ | ---------------------------------------------- | --------------------------- |
+| `tools.calculator` | `{"a": number, "op": "+ - * /", "b": number}`  | result string, e.g. `"437"` |
+
+## Notes
+
+- Responders are **plain NATS** — they read `NATS_URL` (not `NATS_CONTEXT`,
+  which is an SDK convenience). Point `NATS_URL` at your server.
+- The agent does a **single round** of tool calls (call tools, then answer) —
+  enough to show the pattern; multi-step agentic loops are out of scope here.
+- The local Ollama model must be **tool-capable** (e.g. `llama3.1:8b`); some
+  small models won't emit tool calls reliably.
