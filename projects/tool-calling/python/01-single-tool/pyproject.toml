@@ -1,0 +1,9 @@
+[project]
+name = "py-tool-calling-single"
+version = "0.1.0"
+description = "Tool-calling agent (single tool) — a 'calculate' tool backed by NATS."
+requires-python = ">=3.11"
+dependencies = ["synadia-ai-agents>=0.7", "synadia-ai-agent-service>=0.4", "httpx>=0.27"]
+
+[tool.uv]
+package = false

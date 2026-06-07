@@ -18,12 +18,15 @@ agent (LLM)  ──calls tool──▶  nc.request("tools.calculator", …)  ─
   steps** (call, observe, call again, answer). Uses a looping `llm-multitool.ts`.
 - **`typescript/04-memory/`** ⭐ — an agent with a **persistent JetStream KV
   memory** (remember / recall / list). State that outlives the stateless agent.
+- **`python/01-single-tool/` … `04-memory/`** — the **same four agents in
+  Python** (uv), mirroring the TypeScript set one-for-one. Identical tool names
+  and subjects, so they talk to the **very same responders** — a Python agent
+  happily calls a Go or TypeScript responder, and vice-versa.
 - **`responders/`** — plain-NATS request/reply services that answer the tool
   subjects. `calculator`, `time`, `temperature` ship in **TypeScript, Go, and
   Python** (the "any language" showcase); `inventory` and `memory` are
   TypeScript-only (`memory` is backed by JetStream KV). Not the agent SDK — just
   NATS. Interchangeable: run **any one** per subject.
-- *(coming)* live Open-Meteo temperature, and `python/` parity.
 
 ## The idea
 
@@ -34,9 +37,10 @@ process, or a microservice three data-centres away. Swap the responder's
 language and the agent doesn't change a line.
 
 The LLM plumbing — the two-round-trip tool flow, backend-agnostic over Ollama
-and OpenRouter — lives in the agent's `llm.ts`, **copied forward** from
+and OpenRouter — lives in the agent's `llm.ts` (`llm.py` in Python), **copied
+forward** from
 [`../../typescript/agent/04-llm-combined`](../../typescript/agent/04-llm-combined)
-and extended with `runWithTools`.
+and extended with `runWithTools` / `run_with_tools`.
 
 ## Run it (calculator)
 
@@ -58,6 +62,10 @@ cd ../../../typescript/client/02-prompt-text && npm install \
 
 The agent calls `calculate(23, "*", 19)`, the responder replies `437`, and the
 agent answers in words.
+
+> **Prefer Python?** Swap steps 2–3 for the uv equivalents — same subjects, same
+> result: `cd python/01-single-tool && uv run python agent.py`, then
+> `cd python/client/02-prompt-text && uv run python client.py "What is 23 times 19?"`.
 
 ## Subjects (the tool contract)
 
