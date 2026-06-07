@@ -29,8 +29,9 @@ checked out.
 ## The protocol in 30 seconds
 
 An **agent** is a NATS micro-service identified by a triple
-`<agent>/<owner>/<name>` (e.g. `echo/alice/main`). From it the SDK derives
-subjects:
+`<agent>/<owner>/<session>` (e.g. `echo/alice/main`) — the SDK calls the 5th
+subject token `name` in TypeScript and `session_name` in Python. From it the SDK
+derives subjects:
 
 - `agents.prompt.<agent>.<owner>.<name>` — send a prompt, stream a reply
 - `agents.status.<agent>.<owner>.<name>` — status endpoint
@@ -47,12 +48,16 @@ don't conflate).
 
 ```
 typescript/
-  client/   01-discover 02-prompt-text 03-prompt-attachment 04-query-reply 05-liveness
+  client/   01-discover 02-prompt-text 03-prompt-attachment 04-query-reply 05-liveness 06-chat
   agent/    01-echo 02-llm-ollama 03-llm-openrouter 04-llm-combined reference-agent
-python/     (planned — full parity with the TypeScript ladder)
-projects/   (planned — bigger, self-contained, often multi-language)
+python/     full parity with the TypeScript ladder (same client/ + agent/ trees)
+projects/
+  tool-calling/  typescript/ + python/ agents (01-single-tool … 04-memory) +
+                 responders/ (calculator·time·temperature·inventory·memory, polyglot)
+  edge-sensor/   cross-domain capstone (TS agent + Go bridge + Go mock sensor)
+tests/      verification harness — runs every example, writes a transcript (tests/README.md)
 infra/      (planned — dev container + docker-compose: nats-cli, go, python, bun, npm)
-docs/       (optional deeper docs, referenced from here / README)
+docs/       (planned — protocol primer & deeper guides)
 ```
 
 Two tiers: the **ladder** (small, single-language lessons under `typescript/` &
@@ -67,14 +72,15 @@ polyglot responders, the edge-sensor capstone).
    code in the folder. You can copy a single example folder out of the repo and
    it still runs. We **accept duplication** as the price of clarity — a learner
    should see *exactly* what an example uses without chasing imports.
-2. **Pinned, published SDKs.** Depend on `@synadia-ai/agents` etc. by semver
-   from npm/PyPI — never a path back to the SDK source. Current pin: `^0.5.2`.
-   To bump, change each example's `package.json` (there is no shared manifest by
-   design).
+2. **Pinned, published SDKs.** Depend on the published packages by semver, never
+   a path back to the SDK source: npm `@synadia-ai/agents` + `@synadia-ai/agent-service`
+   (`^0.5.2`), PyPI `synadia-ai-agents` (`>=0.7`) + `synadia-ai-agent-service`
+   (`>=0.4`). To bump, edit each example's `package.json` / `pyproject.toml`
+   (there is no shared manifest by design).
 3. **Role-based filenames.** The runnable file is named for its protocol role:
-   `agent.ts` (a host), `client.ts` (a caller), `responder.ts` (a plain-NATS
-   tool backend, in projects). Shared-but-copied helpers get a plain name like
-   `llm.ts`.
+   `agent.{ts,py}` (a host), `client.{ts,py}` (a caller), `responder.{ts,py}` (a
+   plain-NATS tool backend, in projects). Shared-but-copied helpers get a plain
+   name: `llm.ts` / `llm.py` (and `llm-multitool.ts` / `llm_multitool.py`).
 4. **Reuse is copy-forward, not import.** When a later example builds on an
    earlier one, it carries its **own copy** of the shared file with a comment
    pointing back to the original. The keystone case: `agent/04-llm-combined/llm.ts`
@@ -112,6 +118,13 @@ npm start          # or: bun agent.ts   (scripts use tsx; Node 20+ or Bun)
 npm run typecheck  # tsc --noEmit
 ```
 
+The Python ladder is identical, with **[uv](https://docs.astral.sh/uv/)**:
+
+```sh
+cd python/agent/01-echo
+uv run python agent.py     # uv builds the per-folder venv from pyproject.toml
+```
+
 Agents and clients pair across two terminals — e.g. start `agent/01-echo`, then
 run `client/01-discover`. LLM agents (`02-llm-*`) need either a local
 [Ollama](https://ollama.com) or an `OPENROUTER_API_KEY`; `04-llm-combined`
@@ -119,6 +132,12 @@ auto-selects (key present → OpenRouter, else Ollama) and logs the choice.
 
 ## Verifying changes
 
+- **Run the harness** — the fastest way to confirm everything still works:
+  `bash tests/run-all.sh` boots an isolated NATS server, runs every example in
+  both languages, and writes a transcript to `tests/logs/`. `--core` skips the
+  LLM tier (no model needed); `--tools` needs Ollama. See
+  [`tests/README.md`](tests/README.md). CI (`.github/workflows/ci.yml`) runs the
+  static checks + the `--core` smoke on every push/PR.
 - **Typecheck** is the cheap gate: `npm run typecheck` in the changed folder.
   Examples are written against the *published* SDK, so typecheck catches API
   drift a local SDK checkout would hide.
@@ -134,6 +153,17 @@ auto-selects (key present → OpenRouter, else Ollama) and logs the choice.
   the testing `ReferenceAgent` uses a shorter default). So `05-liveness` shows
   `no heartbeat yet` for up to 30s — that's expected. Use
   `NATS_AGENT_HEARTBEAT_INTERVAL=2` for a livelier demo.
+- **Gotchas the harness surfaced (keep them fixed):**
+  - **Python signal handling** must use `loop.add_signal_handler(sig, stop.set)`,
+    *not* `signal.signal(...)` + `Event.set()` — the latter doesn't wake
+    `await stop.wait()`, so the agent ignores SIGTERM (won't stop on `kill`/Ctrl-C).
+  - **Local LLM tool-routing is probabilistic** — a small model sometimes answers
+    without calling a tool, or omits the number. The harness retries the LLM tier;
+    don't treat a single chatty miss as a regression. No-argument tools
+    (`list_memories`, `get_current_time`) need a capable model (`gpt-oss`/OpenRouter).
+  - The dev shell is **zsh** (no `/dev/tcp`); foreground `sleep` may be blocked
+    (use `perl -e 'select(undef,undef,undef,0.1)'`); `tsx`/`uv` spawn a child the
+    wrapper PID may not reap (kill by file pattern or use the harness helpers).
 
 ## Adding a new example
 
@@ -148,24 +178,35 @@ auto-selects (key present → OpenRouter, else Ollama) and logs the choice.
    path.
 6. Verify: `npm run typecheck`, then a runtime smoke test if feasible.
 
-## Roadmap (what's planned)
+## Status & roadmap
 
-- **Python parity** — mirror the full TS ladder. Note the upstream Python
-  agent-sdk lacks echo/LLM examples, so those are authored fresh here.
-- **`projects/tool-calling`** — agents whose tool body is a single
-  `nc.request(subject)`, answered by **polyglot responders** (TS/Go/Python,
-  plain NATS, *not* our SDK). Agents copy `04-llm-combined/llm.ts` forward and
-  add a tool. Scenarios: calculator, temperature.
-- **`projects/edge-sensor`** — cross-domain capstone (TS agent + Go bridge +
+**Done** — TypeScript + Python at one-for-one parity, all verified by `tests/`:
+
+- **Client ladder** `01-discover … 06-chat` and **agent ladder**
+  `01-echo … 04-llm-combined` + `reference-agent`, in both languages.
+- **`projects/tool-calling`** — `01-single-tool … 04-memory` agents in both
+  languages, each tool body a single `nc.request(subject)` answered by **polyglot
+  responders** (calculator/time/temperature in TS·Go·Python; inventory + a
+  JetStream-KV memory in TS). `04-memory` persists to a KV bucket. Agents copy
+  `04-llm-combined/llm.{ts,py}` forward and add tools.
+- **`projects/edge-sensor`** — cross-domain capstone (TS agent + Go bridge + Go
   mock sensor).
+- **`tests/`** verification harness + **`.github/workflows/ci.yml`** (static
+  checks + a no-LLM protocol smoke).
+
+**Still planned:**
+
 - **`infra/`** — a dev container + docker-compose (nats-server + Ollama + a
   small tool-capable model) for zero-setup runs.
-- **Exercises** — fill-in-the-blank starters + solutions, layered on later so
-  the repo works for self-study after a workshop.
+- **Exercises** — fill-in-the-blank starters + solutions, so the repo works for
+  self-study after a workshop.
 
 ## Conventions for commits & PRs
 
 - Prefer PRs once a remote exists; keep commits scoped and descriptive.
 - Don't commit `node_modules` or lockfiles (see `.gitignore`; lockfiles are
   intentionally ignored — each example installs independently).
+- **`memory/`** is a gitignored local dev journal (cross-session notes for Claude
+  Code); the curated, durable project knowledge lives in *this* file. `tests/logs/`
+  is gitignored too.
 - License is Apache-2.0.
