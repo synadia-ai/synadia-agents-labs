@@ -31,7 +31,7 @@ example reads:
 | `NATS_URL`                      | `nats://127.0.0.1:4222`    | Connect via a raw URL; credentials in the userinfo are honored. |
 | `NATS_AGENT_OWNER`              | your `$USER` (else `anon`) | The `owner` in `agents.prompt.echo.<owner>.<name>`. Set it so several people running this against one server don't collide. |
 | `NATS_AGENT_NAME`               | `main`                     | The instance `name` in the subject. Use different names to run several at once. |
-| `NATS_AGENT_HEARTBEAT_INTERVAL` | `30`                       | Heartbeat cadence in **seconds**. Lower it (e.g. `2`) for a livelier `05-liveness` demo. |
+| `NATS_AGENT_HEARTBEAT_INTERVAL` | `30`                       | Heartbeat cadence in **seconds**. Lower it (e.g. `2`) for a livelier `05-liveness` demo. (`0` is treated as unset → the 30s default.) |
 
 ```sh
 # local default:

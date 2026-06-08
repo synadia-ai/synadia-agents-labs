@@ -20,7 +20,7 @@
 
 Full list in the [repo README](../../../README.md#environment-variables):
 `NATS_CONTEXT` / `NATS_URL`, `NATS_AGENT_OWNER` / `NATS_AGENT_NAME`,
-`NATS_AGENT_HEARTBEAT_INTERVAL` (default **5** here).
+`NATS_AGENT_HEARTBEAT_INTERVAL` (default **5** here; `0` = unset → that default).
 
 ## Run
 

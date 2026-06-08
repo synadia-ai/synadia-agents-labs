@@ -21,7 +21,7 @@
 | -------------------------------------- | -------------------- | ------- |
 | `NATS_CONTEXT` / `NATS_URL`            | localhost            | NATS connection (see [repo README](../../../README.md#environment-variables)). |
 | `NATS_AGENT_OWNER` / `NATS_AGENT_NAME` | `$USER` / `main`     | Agent identity in the subject. |
-| `NATS_AGENT_HEARTBEAT_INTERVAL`        | `30`                 | Heartbeat cadence (seconds). |
+| `NATS_AGENT_HEARTBEAT_INTERVAL`        | `30`                 | Heartbeat cadence (seconds). (`0` is treated as unset → the 30s default.) |
 | `OPENROUTER_API_KEY`                   | _(required)_         | Your OpenRouter key. |
 | `OPENROUTER_MODEL`                     | `openai/gpt-4o-mini` | Any [OpenRouter model](https://openrouter.ai/models). |
 

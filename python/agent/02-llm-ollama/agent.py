@@ -53,7 +53,10 @@ async def ollama_tokens(prompt: str) -> AsyncGenerator[str, None]:
             async for line in resp.aiter_lines():
                 if not line.strip():
                     continue
-                token = json.loads(line).get("response", "")
+                try:
+                    token = json.loads(line).get("response", "")
+                except json.JSONDecodeError:
+                    continue
                 if token:
                     yield token
 
