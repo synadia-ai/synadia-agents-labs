@@ -1,8 +1,15 @@
 # infra/ — the workshop dev container
 
-A Docker setup that bundles **everything** the examples in this repo need —
-Node, Bun, Python + uv, Go, and a NATS server + CLI — so you can run the whole
-course **without installing any of it** on your laptop.
+A Docker setup for **running the examples in this repo** without installing the
+toolchain on your laptop. The image bundles **everything** they need — Node, Bun,
+Python + uv, Go, and a NATS server + CLI — and your checkout is **mounted into the
+container**, which gives you the comfortable workflow:
+
+- **Edit on your host** with your normal editor (the files are mounted live), and
+- **run inside the container**, where the whole toolchain lives.
+
+The only thing you install is Docker. Prefer VS Code? There's a one-click **Dev
+Containers** integration too — see [Use it from VS Code](#use-it-from-vs-code-dev-containers).
 
 **No LLM is bundled** (no Ollama, no multi-gigabyte model download). The
 LLM-powered examples reach *out* to [OpenRouter](https://openrouter.ai) (an API
@@ -15,21 +22,18 @@ LLM at all.
 ## TL;DR
 
 ```sh
-# from the repo root
-cp infra/.env.example infra/.env          # then put your OPENROUTER_API_KEY in it
-docker compose -f infra/docker-compose.yml up -d        # build image + start NATS
+# from the repo root — a short alias so you never retype the long compose path
+# (drop it in your ~/.zshrc / ~/.bashrc to keep it across sessions)
+alias labs='docker compose -f infra/docker-compose.yml'
 
-docker compose -f infra/docker-compose.yml exec dev bash # a shell in the container
-doctor                                                   # check toolchain + NATS
+cp infra/.env.example infra/.env   # optional: add OPENROUTER_API_KEY for the LLM examples
+labs up -d                         # first run builds the image (a few min); later runs are instant
+labs exec dev doctor               # toolchain + NATS + LLM check — all green?
 ```
 
-You're now in `/workspace` — *your repo*, edited live on the host. Run any
-example exactly as its README says (`npm install && npm start`, `uv run python
-agent.py`, `go run .`).
-
-> **Tip:** add a shell alias so you don't type the long path —
-> `alias labs='docker compose -f infra/docker-compose.yml'` — then it's
-> `labs up -d`, `labs exec dev bash`, `labs down`.
+That's the whole setup. From here you `labs exec dev bash` to get a shell and run
+examples — walked through in [How you edit and run](#how-you-edit-and-run). For a
+full build-and-roundtrip self-check at any time, run `bash infra/tests/smoke.sh`.
 
 ---
 
@@ -46,28 +50,43 @@ agent.py`, `go run .`).
 
 ## How you edit and run
 
-The repo is **bind-mounted** into the container at `/workspace`. So:
+Your checkout is **bind-mounted** at `/workspace`, so:
 
-- **Edit on the host** with whatever editor you like (VS Code, vim, IntelliJ…).
-  Changes are visible inside the container instantly — it's the same files.
-- **Run inside the container**, where the toolchain lives.
+- **Edit on the host** with any editor (VS Code, vim, IntelliJ…) — changes are
+  live inside the container instantly; it's the same files.
+- **Run inside the container**, where Node / Bun / Python / uv / Go / NATS live.
 
-The container stays running (`sleep infinity`), so you open a **new shell per
-terminal** — which is exactly how the lessons are structured (*"run the agent in
-one terminal, the client in another"*):
+The `dev` container stays running, so you open **a shell per terminal** with
+`labs exec dev bash` — exactly the course's *"agent in one terminal, client in
+another"* shape. A full first run:
 
 ```sh
-# terminal 1 — the agent
-docker compose -f infra/docker-compose.yml exec dev bash
+# [host] terminal 1 — start the echo agent
+labs exec dev bash
+#   ↓ now inside the container:
 cd typescript/agent/01-echo && npm install && npm start
-
-# terminal 2 — a client against it
-docker compose -f infra/docker-compose.yml exec dev bash
-cd typescript/client/01-discover && npm install && npm start   # → finds echo/<owner>/main
+#   → echo agent listening on agents.prompt.echo.dev.main
 ```
 
-Both shells share the one container and connect to the same NATS, so the agent
-and client find each other. (Prefer one terminal? `tmux` is installed.)
+```sh
+# [host] terminal 2 — discover it, then prompt it
+labs exec dev bash
+#   ↓ inside the container:
+cd typescript/client/01-discover && npm install && npm start
+#   → found 1 agent(s): echo/dev/main
+
+cd ../02-prompt-text && npm install && npm start -- "say hi in five words"
+#   → echo: say hi in five words        (the `--` passes the prompt through npm)
+```
+
+Both shells share the one container and the same NATS, so agent and client find
+each other. The Python side is identical — `cd python/agent/01-echo && uv run
+python agent.py`, and the same client discovers it. (Prefer one terminal? `tmux`
+is installed.)
+
+> **LLM examples** (`agent/02-llm-*`, `04-llm-combined`, tool-calling): put your
+> `OPENROUTER_API_KEY` in `infra/.env`, then `labs up -d` again so the container
+> picks it up — now those agents answer with a real model.
 
 ---
 
