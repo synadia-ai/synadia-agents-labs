@@ -220,8 +220,8 @@ Every example's README has a **"How it works"** section that walks through the c
 
 > **Don't want to install any of that?** The whole toolchain — Node, Bun, Python,
 > uv, Go, and a NATS server — is bundled in a Docker dev container (with VS Code
-> support). See [`infra/`](infra/README.md). It's the exception; *clone-and-go* is
-> the main path.
+> support). 
+> See [`infra/`](infra/README.md). 
 
 **Your first agent + a client** — two terminals:
 
