@@ -8,6 +8,11 @@ the SDKs by reading and running small, self-contained programs.
 > with an API key — *same code, one env var*. No cloud required (though it all
 > works against NGS / synadia-cloud too). All examples in TypeScript and Python.
 
+> **Zero setup? Use the container.** A bundled [Docker dev container](infra/README.md)
+> has the whole toolchain (Node, Bun, Python, Go, NATS) ready to run. It **mounts
+> your checkout**, so you edit locally in your editor of choice and run inside the
+> container — one click in VS Code, too. Great for a quick try or an easy demo.
+
 An **agent** is a service on NATS that answers prompts; a **client** discovers
 and prompts agents; replies **stream** back over NATS. This repo covers both
 sides — from a five-line echo agent to LLM agents that **call tools**,
