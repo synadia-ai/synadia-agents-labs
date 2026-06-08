@@ -25,7 +25,7 @@
 | -------------------------------------- | ------------------------ | ------- |
 | `NATS_CONTEXT` / `NATS_URL`            | localhost                | NATS connection (see [repo README](../../../README.md#environment-variables)). |
 | `NATS_AGENT_OWNER` / `NATS_AGENT_NAME` | `$USER` / `main`         | Agent identity in the subject. |
-| `NATS_AGENT_HEARTBEAT_INTERVAL`        | `30`                     | Heartbeat cadence (seconds). |
+| `NATS_AGENT_HEARTBEAT_INTERVAL`        | `30`                     | Heartbeat cadence (seconds). (`0` is treated as unset → the 30s default.) |
 | `OLLAMA_URL`                           | `http://localhost:11434` | Where Ollama is listening. |
 | `OLLAMA_MODEL`                         | `llama3.2`               | Which model to prompt. |
 

@@ -33,7 +33,7 @@ The chosen backend is printed on startup, e.g. `backend: ollama/llama3.2`.
 | ----------------------------------------- | -------------------------------- | ------- |
 | `NATS_CONTEXT` / `NATS_URL`               | localhost                        | NATS connection (see [repo README](../../../README.md#environment-variables)). |
 | `NATS_AGENT_OWNER` / `NATS_AGENT_NAME`    | `$USER` / `main`                 | Agent identity in the subject. |
-| `NATS_AGENT_HEARTBEAT_INTERVAL`           | `30`                             | Heartbeat cadence (seconds). |
+| `NATS_AGENT_HEARTBEAT_INTERVAL`           | `30`                             | Heartbeat cadence (seconds). (`0` is treated as unset → the 30s default.) |
 | `OLLAMA_URL` / `OLLAMA_MODEL`             | localhost / `llama3.2`           | Ollama backend (used when no OpenRouter key). |
 | `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` | _(unset)_ / `openai/gpt-4o-mini` | OpenRouter backend (used when the key is set). |
 

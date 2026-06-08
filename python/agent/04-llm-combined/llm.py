@@ -36,7 +36,11 @@ class OllamaClient:
                 async for line in resp.aiter_lines():
                     if not line.strip():
                         continue
-                    token = (json.loads(line).get("message") or {}).get("content", "")
+                    # A rare malformed line shouldn't crash the stream — skip it.
+                    try:
+                        token = (json.loads(line).get("message") or {}).get("content", "")
+                    except json.JSONDecodeError:
+                        continue
                     if token:
                         yield token
 

@@ -29,7 +29,7 @@ Environment variables, none required — full list in the
 | `NATS_CONTEXT` / `NATS_URL`     | localhost                  | NATS connection. |
 | `NATS_AGENT_OWNER`              | your `$USER` (else `anon`) | The `owner` token of the subject. |
 | `NATS_AGENT_NAME`               | `main`                     | The `session_name` (5th) token. |
-| `NATS_AGENT_HEARTBEAT_INTERVAL` | `30`                       | Heartbeat cadence (seconds). |
+| `NATS_AGENT_HEARTBEAT_INTERVAL` | `30`                       | Heartbeat cadence (seconds). (`0` is treated as unset → the 30s default.) |
 
 ## Run
 

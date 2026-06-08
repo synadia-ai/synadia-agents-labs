@@ -38,7 +38,9 @@ def connect_opts() -> dict[str, object]:
 
 def heartbeat_interval(default: int = 30) -> int:
     raw = os.environ.get("NATS_AGENT_HEARTBEAT_INTERVAL")
-    return int(raw) if raw else default
+    value = int(raw) if raw else default
+    # The SDK requires a positive interval; treat 0 (like unset) as the default.
+    return value if value > 0 else default
 
 
 async def openrouter_tokens(prompt: str) -> AsyncGenerator[str, None]:

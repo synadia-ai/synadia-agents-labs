@@ -20,8 +20,8 @@
 
 Full list in the [repo README](../../../README.md#environment-variables). Reads:
 `NATS_CONTEXT` / `NATS_URL`, `NATS_AGENT_OWNER` / `NATS_AGENT_NAME`,
-`NATS_AGENT_HEARTBEAT_INTERVAL`, plus `OLLAMA_URL` (default `http://localhost:11434`)
-and `OLLAMA_MODEL` (default `llama3.2`).
+`NATS_AGENT_HEARTBEAT_INTERVAL` (`0` = unset → 30s default), plus `OLLAMA_URL`
+(default `http://localhost:11434`) and `OLLAMA_MODEL` (default `llama3.2`).
 
 ## Run
 
