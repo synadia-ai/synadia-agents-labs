@@ -4,12 +4,6 @@ A Docker setup that bundles **everything** the examples in this repo need —
 Node, Bun, Python + uv, Go, and a NATS server + CLI — so you can run the whole
 course **without installing any of it** on your laptop.
 
-> **This is the exception, not the main path.** The repo is designed to be
-> *clone-and-go*: install the handful of tools listed in the root
-> [`README.md`](../README.md#run-it-yourself) and run examples directly. Reach
-> for this container only if you can't or would rather not install that
-> toolchain — e.g. on a locked-down workshop laptop.
-
 **No LLM is bundled** (no Ollama, no multi-gigabyte model download). The
 LLM-powered examples reach *out* to [OpenRouter](https://openrouter.ai) (an API
 key) or a host-side [Ollama](https://ollama.com). The entire core protocol tier
@@ -156,6 +150,21 @@ docker compose -f infra/docker-compose.yml exec dev bash -lc 'bash tests/run-all
 
 `--core` skips the LLM tier (no model needed). Drop it (or use `--tools`) once an
 LLM is configured.
+
+### Verify the container itself
+
+To check the **container** (rather than the examples) — image builds, the whole
+toolchain is present, NATS is healthy, and one example of each runtime (TS, Python,
+Go) completes a roundtrip — run the bundled smoke test. Handy after editing the
+`Dockerfile` or bumping a tool version:
+
+```sh
+bash infra/tests/smoke.sh          # build → up → checks → down
+KEEP_UP=1 bash infra/tests/smoke.sh   # …and leave the stack running afterwards
+```
+
+It copies the examples into the container's `/tmp`, so your working tree is never
+touched, and it exits non-zero if anything fails.
 
 ---
 
