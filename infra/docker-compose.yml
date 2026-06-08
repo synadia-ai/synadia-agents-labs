@@ -1,0 +1,88 @@
+# synadia-agents-labs · workshop dev environment
+#
+#   docker compose -f infra/docker-compose.yml up -d        # build + start
+#   docker compose -f infra/docker-compose.yml exec dev bash # a shell (repeat per terminal)
+#   docker compose -f infra/docker-compose.yml down          # stop (add -v to wipe caches)
+#
+# Two services:
+#   • nats — a local NATS server (JetStream on) for offline/testing. Great default.
+#   • dev  — the full toolchain; your repo is bind-mounted at /workspace so you
+#            edit on the host and run in here.
+#
+# Reads infra/.env automatically (copy infra/.env.example). See infra/README.md.
+name: synadia-agents-labs
+
+services:
+  # ── Local NATS (JetStream) — the zero-config default target ─────────────────
+  # The test harness boots its OWN isolated server on :4399, so it never clashes
+  # with this one on :4222. To target Synadia Cloud instead, set NATS_CONTEXT
+  # (see below) — the examples prefer it over NATS_URL.
+  nats:
+    image: nats:2.14-alpine
+    command: ["-js", "-sd", "/data", "-m", "8222"]
+    ports:
+      - "4222:4222"   # client connections (reachable from the host too)
+      - "8222:8222"   # monitoring — browse http://localhost:8222
+    volumes:
+      - nats-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8222/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 2s
+    restart: unless-stopped
+
+  # ── The dev container — full toolchain, your repo mounted live ──────────────
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # Local tag. To publish to YOUR registry instead, retag/push this image and
+    # set `image:` to it (see "Publishing" in infra/README.md). No ghcr required.
+    image: synadia-agents-labs:dev
+    init: true            # PID 1 that reaps the children tsx/uv spawn
+    depends_on:
+      nats:
+        condition: service_healthy
+    environment:
+      # Default target: the local nats service above. NATS_CONTEXT (if set) wins.
+      NATS_URL: ${NATS_URL:-nats://nats:4222}
+      NATS_CONTEXT: ${NATS_CONTEXT:-}
+      # Identity on a shared server — set NATS_AGENT_OWNER to your name in .env so
+      # attendees don't collide on one Synadia Cloud server.
+      NATS_AGENT_OWNER: ${NATS_AGENT_OWNER:-dev}
+      NATS_AGENT_NAME: ${NATS_AGENT_NAME:-main}
+      NATS_AGENT_HEARTBEAT_INTERVAL: ${NATS_AGENT_HEARTBEAT_INTERVAL:-2}
+      # LLM: OpenRouter (recommended) or a host-side Ollama. Pass-through from .env.
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
+      OLLAMA_URL: ${OLLAMA_URL:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+    extra_hosts:
+      # Lets OLLAMA_URL=http://host.docker.internal:11434 reach a host Ollama,
+      # including on native Linux (Docker Desktop already provides this on mac/win).
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # Your repo, edited live on the host. ":cached" is a perf hint on macOS.
+      - ../:/workspace:cached
+      # Named caches — keep per-folder npm/uv/go/bun re-installs fast even when
+      # node_modules itself sits on a slow bind mount.
+      - npm-cache:/home/dev/.npm
+      - uv-cache:/home/dev/.cache/uv
+      - go-mod-cache:/home/dev/go/pkg/mod
+      - go-build-cache:/home/dev/.cache/go-build
+      - bun-cache:/home/dev/.bun/install/cache
+      # OPTIONAL — use a host NATS context (e.g. Synadia Cloud) inside the
+      # container. Uncomment, then set NATS_CONTEXT=<name> in .env:
+      # - ${HOME}/.config/nats:/home/dev/.config/nats:ro
+    command: ["sleep", "infinity"]
+    restart: unless-stopped
+
+volumes:
+  nats-data:
+  npm-cache:
+  uv-cache:
+  go-mod-cache:
+  go-build-cache:
+  bun-cache:

@@ -218,6 +218,11 @@ Every example's README has a **"How it works"** section that walks through the c
   model like `llama3.1:8b` for tool-calling) **or** an `OPENROUTER_API_KEY`.
 - The **[`nats` CLI](https://github.com/nats-io/natscli)** is handy for poking at agents and KV buckets.
 
+> **Don't want to install any of that?** The whole toolchain — Node, Bun, Python,
+> uv, Go, and a NATS server — is bundled in a Docker dev container (with VS Code
+> support). See [`infra/`](infra/README.md). It's the exception; *clone-and-go* is
+> the main path.
+
 **Your first agent + a client** — two terminals:
 
 ```sh
@@ -314,7 +319,7 @@ synadia-agents-labs/
 │   │   ├── python/      01-single-tool · 02-multi-tool · 03-tool-loop · 04-memory
 │   │   └── responders/  calculator · time · temperature(mock+live) · inventory · memory(JetStream KV)
 │   └── edge-sensor/     agent (TS) · bridge (Go) · mock-sensor (Go)
-├── infra/                       🚧 one-command local NATS + LLM
+├── infra/                       ✅ Docker dev container (full toolchain) — see infra/README.md
 └── docs/                        🚧 protocol primer & deeper guides
 ```
 

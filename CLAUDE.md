@@ -56,7 +56,7 @@ projects/
                  responders/ (calculator·time·temperature·inventory·memory, polyglot)
   edge-sensor/   cross-domain capstone (TS agent + Go bridge + Go mock sensor)
 tests/      verification harness — runs every example, writes a transcript (tests/README.md)
-infra/      (planned — dev container + docker-compose: nats-cli, go, python, bun, npm)
+infra/      dev container + docker-compose (nats-server + Node·Bun·Python·uv·Go + nats CLI; no LLM bundled) — see infra/README.md
 docs/       (planned — protocol primer & deeper guides)
 ```
 
@@ -193,11 +193,16 @@ auto-selects (key present → OpenRouter, else Ollama) and logs the choice.
   mock sensor).
 - **`tests/`** verification harness + **`.github/workflows/ci.yml`** (static
   checks + a no-LLM protocol smoke).
+- **`infra/`** — a one-size-fits-all dev container + docker-compose (a `nats`
+  service with JetStream, plus the full **Node·Bun·Python·uv·Go·NATS** toolchain).
+  Deliberately **no LLM bundled** — the LLM examples reach OpenRouter or a host
+  Ollama. Repo is bind-mounted (edit on host, run inside); a VS Code
+  `.devcontainer/` reuses the same compose. Verified end-to-end (TS + Python
+  agents built/discovered cross-language, Go build). See `infra/README.md`.
 
 **Still planned:**
 
-- **`infra/`** — a dev container + docker-compose (nats-server + Ollama + a
-  small tool-capable model) for zero-setup runs.
+- **`docs/`** — a protocol primer & deeper guides.
 - **Exercises** — fill-in-the-blank starters + solutions, so the repo works for
   self-study after a workshop.
 

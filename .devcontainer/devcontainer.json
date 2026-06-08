@@ -1,0 +1,37 @@
+{
+  // VS Code "Reopen in Container" → the full workshop toolchain, no local installs.
+  // This reuses infra/docker-compose.yml (the same image/services as the CLI path),
+  // so there's one source of truth. See infra/README.md for the VS Code walkthrough.
+  "name": "synadia-agents-labs",
+  "dockerComposeFile": "../infra/docker-compose.yml",
+  "service": "dev",
+  "workspaceFolder": "/workspace",
+  "remoteUser": "dev",
+
+  // Bring up the local nats service alongside the dev container.
+  "runServices": ["nats", "dev"],
+
+  // Stop the whole compose project when VS Code disconnects.
+  "shutdownAction": "stopCompose",
+
+  // NATS client + monitoring, forwarded for convenience (also published by compose).
+  "forwardPorts": [4222, 8222],
+  "portsAttributes": {
+    "4222": { "label": "nats-client" },
+    "8222": { "label": "nats-monitor" }
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "golang.go",
+        "dbaeumer.vscode-eslint",
+        "oven.bun-vscode"
+      ]
+    }
+  },
+
+  // Friendly first-run hint inside the integrated terminal.
+  "postAttachCommand": "echo 'Run: doctor   — checks your toolchain + NATS connection'"
+}

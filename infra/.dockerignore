@@ -1,0 +1,5 @@
+# Build context is infra/ — keep it tiny (only the Dockerfile + scripts/ are needed).
+README.md
+.env
+.env.*
+!.env.example
