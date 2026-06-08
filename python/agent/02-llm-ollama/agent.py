@@ -36,7 +36,9 @@ def connect_opts() -> dict[str, object]:
 
 def heartbeat_interval(default: int = 30) -> int:
     raw = os.environ.get("NATS_AGENT_HEARTBEAT_INTERVAL")
-    return int(raw) if raw else default
+    value = int(raw) if raw else default
+    # The SDK requires a positive interval; treat 0 (like unset) as the default.
+    return value if value > 0 else default
 
 
 async def ollama_tokens(prompt: str) -> AsyncGenerator[str, None]:
@@ -53,6 +55,7 @@ async def ollama_tokens(prompt: str) -> AsyncGenerator[str, None]:
             async for line in resp.aiter_lines():
                 if not line.strip():
                     continue
+                # A rare malformed line shouldn't crash the stream — skip it.
                 try:
                     token = json.loads(line).get("response", "")
                 except json.JSONDecodeError:
