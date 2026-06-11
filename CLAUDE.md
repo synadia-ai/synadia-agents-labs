@@ -49,14 +49,22 @@ don't conflate).
 ```
 typescript/
   client/   01-discover 02-prompt-text 03-prompt-attachment 04-query-reply 05-liveness 06-chat
-  agent/    01-echo 02-llm-ollama 03-llm-openrouter 04-llm-combined reference-agent
-python/     full parity with the TypeScript ladder (same client/ + agent/ trees)
+  agent/    01-echo 02-llm-ollama 03-llm-openrouter 04-llm-combined 05-system-prompt 06-chat-agent reference-agent
+python/     parity with the TypeScript ladder through agent 04 (agent 05–06 not yet ported)
 projects/
   tool-calling/  typescript/ + python/ agents (01-single-tool … 04-memory) +
-                 responders/ (calculator·time·temperature·inventory·memory, polyglot)
+                 responders/ (calculator·time·temperature·inventory·memory, polyglot;
+                 the calculators join queue group "calculators" → fleet demo)
+  human-tool/      TS agent whose ask_expert tool is answered by a HUMAN (`nats reply tools.expert.<owner>`)
+  crowd-poll/      TS agent whose ask_the_room tool scatter-gathers `room.poll` via requestMany
+  agent-of-agents/ TS "reporter" agent whose tools are the caller SDK (discover + prompt other agents)
   edge-sensor/   cross-domain capstone (TS agent + Go bridge + Go mock sensor)
+labs/       guided workshop track — numbered lab sheets (00-setup … 09-agent-of-agents),
+            TRACKED courseware: attendees follow these from their checkout; secrets
+            (creds, API keys) are never in them — those go via workshop chat
 tests/      verification harness — runs every example, writes a transcript (tests/README.md)
 infra/      dev container + docker-compose (nats-server + Node·Bun·Python·uv·Go + nats CLI; no LLM bundled) — see infra/README.md
+presenter/  gitignored, presenter-only: live runbook + workshop structure (not courseware)
 docs/       (planned — protocol primer & deeper guides)
 ```
 
@@ -180,10 +188,29 @@ auto-selects (key present → OpenRouter, else Ollama) and logs the choice.
 
 ## Status & roadmap
 
-**Done** — TypeScript + Python at one-for-one parity, all verified by `tests/`:
+**Done** — TypeScript + Python at one-for-one parity (except where noted), all
+core tiers verified by `tests/`:
 
 - **Client ladder** `01-discover … 06-chat` and **agent ladder**
   `01-echo … 04-llm-combined` + `reference-agent`, in both languages.
+- **Agent ladder `05-system-prompt` + `06-chat-agent`** (TS only so far —
+  Python port pending): 05 = 04 plus a persona (`SYSTEM_PROMPT` constant /
+  `AGENT_SYSTEM_PROMPT` env); 06 = 05 plus an in-memory accumulating
+  conversation (one shared history per process, bounded by `MAX_EXCHANGES`).
+- **Workshop trio under `projects/`** (TS only, built for shared-server
+  sessions): **`human-tool`** (ask_expert → `tools.expert.<owner>`, a human
+  answers via `nats reply`, 15s timeout via `EXPERT_TIMEOUT_S`),
+  **`crowd-poll`** (ask_the_room → `requestMany("room.poll")`, 10s window via
+  `POLL_WINDOW_S`, strategy `"timer"`), **`agent-of-agents`** (reporter with
+  `list_agents`/`ask_agent` tools wrapping the caller SDK; refuses to interview
+  itself; copies the 03-tool-loop llm-multitool with `MAX_STEPS=10`). The
+  calculator responders additionally joined queue group `calculators` and log
+  `served: …` per request (fleet demo).
+- **`labs/`** — the guided workshop/self-study track (lab sheets `00 … 09`
+  sequencing the ladder + projects). Conventions: one goal line, paste-ready
+  commands, an *Expected* block, a *Self-study* note; no secrets ever (keys and
+  creds travel via workshop chat). Lab-relevant gotcha: plain `nats reply`
+  joins a default queue group — crowd-style labs need `--queue ''`.
 - **`projects/tool-calling`** — `01-single-tool … 04-memory` agents in both
   languages, each tool body a single `nc.request(subject)` answered by **polyglot
   responders** (calculator/time/temperature in TS·Go·Python; inventory + a
@@ -202,6 +229,8 @@ auto-selects (key present → OpenRouter, else Ollama) and logs the choice.
 
 **Still planned:**
 
+- **Python parity** for agent `05-system-prompt` / `06-chat-agent` and the
+  workshop trio (`human-tool`, `crowd-poll`, `agent-of-agents`).
 - **`docs/`** — a protocol primer & deeper guides.
 - **Exercises** — fill-in-the-blank starters + solutions, so the repo works for
   self-study after a workshop.
@@ -213,5 +242,5 @@ auto-selects (key present → OpenRouter, else Ollama) and logs the choice.
   intentionally ignored — each example installs independently).
 - **`memory/`** is a gitignored local dev journal (cross-session notes for Claude
   Code); the curated, durable project knowledge lives in *this* file. `tests/logs/`
-  is gitignored too.
+  and **`presenter/`** (presenter-only workshop runbook) are gitignored too.
 - License is Apache-2.0.
