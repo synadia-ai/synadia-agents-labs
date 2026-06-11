@@ -3,6 +3,8 @@
 > Goal: tool calling, reduced to its essence. A tool = a name, a JSON schema,
 > and a `run()` whose **whole body is one NATS request**:
 > `nc.request("tools.calculator", …)`.
+>
+> 🐍 *Python track: [04-single-tool-python](04-single-tool-python.md).*
 
 In the workshop, the **instructor** runs the one calculator responder.
 You run only the agent:
