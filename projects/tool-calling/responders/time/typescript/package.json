@@ -3,12 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Plain-NATS time responder on tools.time (no SDK).",
+  "description": "Plain-NATS time responder on tools.time.",
   "scripts": {
     "start": "tsx responder.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@synadia-ai/agents": "^0.5.2",
     "@nats-io/transport-node": "^3.4.0"
   },
   "devDependencies": {

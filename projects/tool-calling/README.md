@@ -114,8 +114,10 @@ participant's machine.
 
 ## Notes
 
-- Responders are **plain NATS** — they read `NATS_URL` (not `NATS_CONTEXT`,
-  which is an SDK convenience). Point `NATS_URL` at your server.
+- Responders are **plain NATS** on the wire — no agent SDK in the protocol
+  path. They resolve the connection like every example in this repo
+  (`NATS_CONTEXT` → `NATS_URL` → localhost), so they work against a
+  creds-secured server with the same env vars as the agents.
 - The agent does a **single round** of tool calls (call tools, then answer) —
   enough to show the pattern; multi-step agentic loops are out of scope here.
 - The local Ollama model must be **tool-capable** (e.g. `llama3.1:8b`); some

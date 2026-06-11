@@ -12,20 +12,31 @@
 //   tools.memory.list  (none)                          → "key = value" lines (or "(memory is empty)")
 //
 // Requires JetStream — run the server with `nats-server -js`.
-// Connection: $NATS_URL (default nats://127.0.0.1:4222).
+// Connection resolution (same as every example in this repo):
+//   $NATS_CONTEXT → $NATS_URL → nats://127.0.0.1:4222
+// (Plain NATS on the wire — the agent SDK is used only to read your `nats`
+// CLI context, e.g. to pick up the creds of a cloud server.)
 
 import { connect } from "@nats-io/transport-node";
+import { loadContextOptions, parseNatsUrl } from "@synadia-ai/agents";
 import { Kvm } from "@nats-io/kv";
 
 const BUCKET = "agent_memory";
 
 async function main(): Promise<void> {
-  const nc = await connect({ servers: process.env["NATS_URL"] ?? "nats://127.0.0.1:4222" });
+  const opts = process.env["NATS_CONTEXT"]
+    ? await loadContextOptions(process.env["NATS_CONTEXT"])
+    : process.env["NATS_URL"]
+      ? parseNatsUrl(process.env["NATS_URL"])
+      : { servers: "nats://127.0.0.1:4222" };
+  const nc = await connect(opts);
 
   // Open (creating if needed) the KV bucket. This is the only JetStream-specific
-  // call; everything below is ordinary request/reply.
+  // call; everything below is ordinary request/reply. The size cap matters on
+  // managed servers (e.g. Synadia Cloud): accounts there REQUIRE max_bytes on
+  // stream creation — without it the bucket cannot be created.
   const kvm = new Kvm(nc);
-  const kv = await kvm.create(BUCKET);
+  const kv = await kvm.create(BUCKET, { max_bytes: 1024 * 1024 });
 
   async function listAll(): Promise<string> {
     const lines: string[] = [];

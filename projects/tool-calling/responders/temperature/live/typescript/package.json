@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@synadia-ai/agents": "^0.5.2",
     "@nats-io/transport-node": "^3.4.0"
   },
   "devDependencies": {

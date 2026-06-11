@@ -7,11 +7,13 @@
 //   request : {"a": number, "op": "+|-|*|/", "b": number}
 //   reply   : the result as a string, e.g. "437"  (or "error: …")
 //
-// Connection: $NATS_URL (default nats://127.0.0.1:4222). Plain NATS programs
-// don't read NATS_CONTEXT — that's an SDK convenience; point NATS_URL at your
-// server.
+// Connection resolution (same as every example in this repo):
+//   $NATS_CONTEXT → $NATS_URL → nats://127.0.0.1:4222
+// (Plain NATS on the wire — the agent SDK is used only to read your `nats`
+// CLI context, e.g. to pick up the creds of a cloud server.)
 
 import { connect } from "@nats-io/transport-node";
+import { loadContextOptions, parseNatsUrl } from "@synadia-ai/agents";
 
 const SUBJECT = "tools.calculator";
 // Every calculator responder joins this queue group, so NATS delivers each
@@ -36,7 +38,12 @@ function calculate(a: number, op: string, b: number): string {
 }
 
 async function main(): Promise<void> {
-  const nc = await connect({ servers: process.env["NATS_URL"] ?? "nats://127.0.0.1:4222" });
+  const opts = process.env["NATS_CONTEXT"]
+    ? await loadContextOptions(process.env["NATS_CONTEXT"])
+    : process.env["NATS_URL"]
+      ? parseNatsUrl(process.env["NATS_URL"])
+      : { servers: "nats://127.0.0.1:4222" };
+  const nc = await connect(opts);
   const sub = nc.subscribe(SUBJECT, { queue: QUEUE });
   console.log(`calculator responder (TypeScript) answering '${SUBJECT}' on ${nc.getServer()} (queue '${QUEUE}')`);
   console.log("press Ctrl+C to stop");
@@ -44,8 +51,11 @@ async function main(): Promise<void> {
   for await (const msg of sub) {
     let out = "error: bad request";
     try {
-      const { a, op, b } = JSON.parse(msg.string()) as { a: number; op: string; b: number };
-      out = calculate(a, op, b);
+      const { a, op, b } = JSON.parse(msg.string()) as { a: number | string; op: string; b: number | string };
+      // LLMs sometimes pass numbers as strings — Number() accepts both (and
+      // coercing keeps "+" from concatenating two strings).
+      const [na, nb] = [Number(a), Number(b)];
+      if (Number.isFinite(na) && Number.isFinite(nb)) out = calculate(na, op, nb);
     } catch {
       /* leave the error string */
     }

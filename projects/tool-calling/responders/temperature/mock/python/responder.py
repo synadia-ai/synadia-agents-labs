@@ -6,13 +6,17 @@
 # request: {"location": "Berlin"}
 # reply:   the temperature as a string, e.g. "19°C"  (or "error: …")
 #
-# Connection: $NATS_URL (default nats://127.0.0.1:4222).
+# Connection resolution (same as every example in this repo):
+#   $NATS_CONTEXT → $NATS_URL → nats://127.0.0.1:4222
+# (Plain NATS on the wire — the agent SDK is used only to read your `nats`
+# CLI context, e.g. to pick up the creds of a cloud server.)
 
 import asyncio
 import json
 import os
 
 import nats
+from synadia_ai.agents import load_context_options, parse_nats_url
 
 SUBJECT = "tools.temperature"
 
@@ -28,8 +32,13 @@ def lookup(location: str) -> str:
 
 
 async def main() -> None:
-    url = os.environ.get("NATS_URL", "nats://127.0.0.1:4222")
-    nc = await nats.connect(url, name="temperature-responder")
+    if os.environ.get("NATS_CONTEXT"):
+        opts = load_context_options(os.environ["NATS_CONTEXT"])
+    elif os.environ.get("NATS_URL"):
+        opts = parse_nats_url(os.environ["NATS_URL"])
+    else:
+        opts = {"servers": "nats://127.0.0.1:4222"}
+    nc = await nats.connect(**opts, name="temperature-responder")
 
     async def handler(msg) -> None:
         out = "error: bad request"
@@ -41,7 +50,7 @@ async def main() -> None:
         await msg.respond(out.encode())
 
     await nc.subscribe(SUBJECT, cb=handler)
-    print(f"temperature responder (Python, mock) answering '{SUBJECT}' on {url}", flush=True)
+    print(f"temperature responder (Python, mock) answering '{SUBJECT}' on {nc.connected_url.netloc}", flush=True)
     print("press Ctrl+C to stop", flush=True)
     await asyncio.Event().wait()  # block forever
 
