@@ -2,6 +2,8 @@
 
 > Goal: run your own agent on the shared system, find it among everyone
 > else's, and prompt a stranger's.
+>
+> 🐍 *Python track: [02-echo-python](02-echo-python.md).*
 
 ## 1 · Start your agent
 

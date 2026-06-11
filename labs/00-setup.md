@@ -2,6 +2,9 @@
 
 > Goal: a working toolchain, a NATS connection to the shared workshop server,
 > and your environment in one sourceable file.
+>
+> 🐍 *Prefer Python? Follow [Lab 00 · Python track](00-setup-python.md)
+> instead — same connection, `uv` instead of npm.*
 
 ## You need
 

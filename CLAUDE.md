@@ -60,6 +60,7 @@ projects/
   agent-of-agents/ TS "reporter" agent whose tools are the caller SDK (discover + prompt other agents)
   edge-sensor/   cross-domain capstone (TS agent + Go bridge + Go mock sensor)
 labs/       guided workshop track — numbered lab sheets (00-setup … 09-agent-of-agents),
+            plus `-python` twins (00/02/04/05) where the repo has Python parity.
             TRACKED courseware: attendees follow these from their checkout; secrets
             (creds, API keys) are never in them — those go via workshop chat
 tests/      verification harness — runs every example, writes a transcript (tests/README.md)

@@ -2,6 +2,9 @@
 
 > Goal: NATS load-balancing in two acts — first raw, then hiding behind an
 > agent's tool call. You become a member of a compute fleet.
+>
+> 🐍 *Python track: [05-queue-groups-python](05-queue-groups-python.md) — the
+> fleet is polyglot; mixed languages share one queue group.*
 
 ## Act 1 — raw request/reply, no agents
 

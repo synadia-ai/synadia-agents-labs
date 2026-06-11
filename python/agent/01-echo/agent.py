@@ -52,8 +52,10 @@ async def main() -> None:
 
     # The whole agent. Every incoming prompt runs this handler; whatever we
     # stream.send(...) is the reply. Here we send one chunk; an LLM agent would
-    # send many, token by token.
+    # send many, token by token. The log line makes incoming traffic visible —
+    # handy when several people share one server.
     async def handler(envelope: Envelope, stream: PromptStream) -> None:
+        print(f"prompt: {envelope.prompt}", flush=True)
         await stream.send(f"echo: {envelope.prompt}")
 
     service.on_prompt(handler)
