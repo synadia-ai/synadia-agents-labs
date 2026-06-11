@@ -3,12 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Plain-NATS mock temperature responder on tools.temperature (no SDK).",
+  "description": "Plain-NATS mock temperature responder on tools.temperature.",
   "scripts": {
     "start": "tsx responder.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@synadia-ai/agents": "^0.5.2",
     "@nats-io/transport-node": "^3.4.0"
   },
   "devDependencies": {

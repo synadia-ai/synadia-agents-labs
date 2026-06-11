@@ -18,5 +18,8 @@ For each scenario the implementations are **interchangeable** — run exactly on
 | inventory (TypeScript only)      | `tools.inventory`   | [`inventory/`](inventory/)     |
 | memory (TS only, JetStream KV)   | `tools.memory.*`    | [`memory/`](memory/)           |
 
-All read `NATS_URL` (default `nats://127.0.0.1:4222`); they don't read
-`NATS_CONTEXT` (that's an SDK convenience). Point `NATS_URL` at your server.
+All resolve the connection the same way as every example in this repo:
+`NATS_CONTEXT` → `NATS_URL` → `nats://127.0.0.1:4222`. The responders stay
+plain NATS on the wire — the context is only read (via the SDK helper in
+TS/Python, via the CLI's context file in Go) so they can reach a creds-secured
+server, e.g. Synadia Cloud, with the same env vars as the agents.

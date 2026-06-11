@@ -7,9 +7,13 @@
 // reply   : a stock line, e.g. "SKU-42 (Widget): 128 in stock, $19.00 each"
 //           (or "error: unknown SKU '…'")
 //
-// Connection: $NATS_URL (default nats://127.0.0.1:4222).
+// Connection resolution (same as every example in this repo):
+//   $NATS_CONTEXT → $NATS_URL → nats://127.0.0.1:4222
+// (Plain NATS on the wire — the agent SDK is used only to read your `nats`
+// CLI context, e.g. to pick up the creds of a cloud server.)
 
 import { connect } from "@nats-io/transport-node";
+import { loadContextOptions, parseNatsUrl } from "@synadia-ai/agents";
 
 const SUBJECT = "tools.inventory";
 
@@ -35,7 +39,12 @@ function lookup(sku: string): string {
 }
 
 async function main(): Promise<void> {
-  const nc = await connect({ servers: process.env["NATS_URL"] ?? "nats://127.0.0.1:4222" });
+  const opts = process.env["NATS_CONTEXT"]
+    ? await loadContextOptions(process.env["NATS_CONTEXT"])
+    : process.env["NATS_URL"]
+      ? parseNatsUrl(process.env["NATS_URL"])
+      : { servers: "nats://127.0.0.1:4222" };
+  const nc = await connect(opts);
   const sub = nc.subscribe(SUBJECT);
   console.log(`inventory responder (TypeScript) answering '${SUBJECT}' on ${nc.getServer()}`);
   console.log("press Ctrl+C to stop");

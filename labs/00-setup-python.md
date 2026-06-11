@@ -30,11 +30,12 @@ cd python/agent/01-echo && uv sync && cd ../../..
 
 ## 3 · Save the workshop NATS context
 
-You received a `.creds` file (in a workshop: from the instructor). Adjust the
-path:
+Everyone shares **one** workshop `.creds` file (in a workshop: it comes from
+the instructor, via the chat). What separates you from the rest of the room is
+your *handle* in the next step — not the account. Adjust the path:
 
 ```sh
-nats context save workshop --server tls://connect.ngs.global --creds ~/Downloads/<you>.creds
+nats context save workshop --server tls://connect.ngs.global --creds ~/Downloads/workshop.creds
 nats context select workshop
 ```
 
@@ -59,10 +60,11 @@ source ws-env.sh
 ## 5 · Verify
 
 ```sh
-nats micro list
+nats server check connection
 ```
 
-**Expected:** an answer without an error (an empty list is fine).
+**Expected:** a line starting with `OK Connection`, including connect and
+round-trip timings.
 In a workshop: type a ✅ in the chat when this works.
 
 ## Which labs have a Python track?

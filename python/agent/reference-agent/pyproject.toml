@@ -3,7 +3,7 @@ name = "py-agent-reference"
 version = "0.1.0"
 description = "reference-agent — a spec echo with per-session conversation memory."
 requires-python = ">=3.11"
-dependencies = ["synadia-ai-agents>=0.7", "synadia-ai-agent-service>=0.4"]
+dependencies = ["nats-py[nkeys]>=2.6", "synadia-ai-agents>=0.7", "synadia-ai-agent-service>=0.4"]
 
 [tool.uv]
 package = false

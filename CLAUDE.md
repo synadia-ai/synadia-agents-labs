@@ -173,6 +173,19 @@ auto-selects (key present → OpenRouter, else Ollama) and logs the choice.
   - The dev shell is **zsh** (no `/dev/tcp`); foreground `sleep` may be blocked
     (use `perl -e 'select(undef,undef,undef,0.1)'`); `tsx`/`uv` spawn a child the
     wrapper PID may not reap (kill by file pattern or use the harness helpers).
+  - **The harness exercises only `NATS_URL`** — the `NATS_CONTEXT` (+ creds)
+    path needs its own smoke test. Two traps found this way (June 2026):
+    responders used to skip `NATS_CONTEXT` entirely (fixed — they now resolve
+    `NATS_CONTEXT → NATS_URL → localhost` like every example; the SDK helper /
+    Go context reader is used only to *read* the context), and **nats-py needs
+    the `nkeys` extra** to use a creds-bearing context — every Python example
+    pins `nats-py[nkeys]>=2.6`; keep that extra when adding new ones. Also:
+    `nats context save` copies unset fields (including **creds**) from the
+    currently selected context — isolate test contexts deliberately.
+  - **Synadia Cloud accounts require `max_bytes` on stream/KV creation** — a
+    bare `kvm.create(bucket)` works locally but is rejected on NGS ("account
+    requires a stream config to have max bytes set"). The memory responder
+    passes `{ max_bytes: 1024 * 1024 }`; cap any new JetStream resource.
 
 ## Adding a new example
 

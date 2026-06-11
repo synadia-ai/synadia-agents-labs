@@ -13,7 +13,7 @@
   (e.g. `brew install nats-io/nats-tools/nats`)
 - No local toolchain? The repo ships a **Docker dev container** with everything
   preinstalled (Node, Bun, Go, nats CLI) — see [`infra/README.md`](../infra/README.md).
-  Ideally built *before* the workshop; put your `.creds` file inside the repo
+  Ideally built *before* the workshop; put the workshop `.creds` file inside the repo
   folder so the container can see it (the repo folder is what gets mounted).
 
 ## 1 · Clone and enter the repo
@@ -37,11 +37,12 @@ example directly.)
 
 ## 3 · Save the workshop NATS context
 
-You received a `.creds` file (in a workshop: from the instructor). Adjust the
-path:
+Everyone shares **one** workshop `.creds` file (in a workshop: it comes from
+the instructor, via the chat). What separates you from the rest of the room is
+your *handle* in the next step — not the account. Adjust the path:
 
 ```sh
-nats context save workshop --server tls://connect.ngs.global --creds ~/Downloads/<you>.creds
+nats context save workshop --server tls://connect.ngs.global --creds ~/Downloads/workshop.creds
 nats context select workshop
 ```
 
@@ -66,10 +67,11 @@ source ws-env.sh
 ## 5 · Verify
 
 ```sh
-nats micro list
+nats server check connection
 ```
 
-**Expected:** an answer without an error (an empty list is fine).
+**Expected:** a line starting with `OK Connection`, including connect and
+round-trip timings.
 In a workshop: type a ✅ in the chat when this works.
 
 *Self-study?* Any NATS server works: skip step 3 and put

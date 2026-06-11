@@ -1,9 +1,9 @@
 [project]
 name = "temperature-responder"
 version = "0.1.0"
-description = "Plain-NATS mock temperature responder on tools.temperature (no SDK)."
+description = "Plain-NATS mock temperature responder on tools.temperature."
 requires-python = ">=3.11"
-dependencies = ["nats-py>=2.6"]
+dependencies = ["nats-py[nkeys]>=2.6", "synadia-ai-agents>=0.7"]
 
 [tool.uv]
 package = false
