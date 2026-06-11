@@ -3,7 +3,7 @@ name = "py-client-query-reply"
 version = "0.1.0"
 description = "04 · Query / reply — answer an agent's mid-stream questions."
 requires-python = ">=3.11"
-dependencies = ["synadia-ai-agents>=0.7"]
+dependencies = ["nats-py[nkeys]>=2.6", "synadia-ai-agents>=0.7"]
 
 [tool.uv]
 package = false
