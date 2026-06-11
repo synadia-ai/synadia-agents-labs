@@ -10,11 +10,11 @@ The instructor has started an agent on *their* machine. You can see it from
 nats micro list
 ```
 
-Now prompt it raw — no SDK, just a request on its subject (`<presenter>` is
-the instructor's handle, posted in chat):
+Now prompt it raw — no SDK, just a request on its subject (`m64` is the
+instructor's handle):
 
 ```sh
-nats req 'agents.prompt.echo.<presenter>.main' 'hello' --replies=3 --timeout=3s
+nats req 'agents.prompt.echo.m64.main' 'hello' --replies=3 --timeout=3s
 ```
 
 **Expected — three frames come back:**
