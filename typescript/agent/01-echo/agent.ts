@@ -42,8 +42,10 @@ async function main(): Promise<void> {
 
   // The whole agent. Every incoming prompt runs this handler; whatever we
   // `response.send(...)` is streamed back to the caller. Here we send one
-  // chunk — an LLM agent would send many, token by token.
+  // chunk — an LLM agent would send many, token by token. The log line makes
+  // incoming traffic visible — handy when several people share one server.
   service.onPrompt(async (envelope, response) => {
+    console.log(`prompt: ${envelope.prompt}`);
     await response.send(`echo: ${envelope.prompt}`);
   });
 
