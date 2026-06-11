@@ -3,6 +3,11 @@
 Answers `tools.calculator` — a single binary arithmetic operation. Pick **one**
 language; the three are interchangeable.
 
+All three join the **queue group `calculators`**, so you can also run **many at
+once**: NATS delivers each request to exactly one member, load-balancing the
+fleet. See ["Run a responder fleet"](../../README.md#run-a-responder-fleet--queue-groups)
+in the project README.
+
 **Contract**
 
 ```
@@ -29,3 +34,6 @@ cd python && uv run python responder.py
 nats req tools.calculator '{"a":23,"op":"*","b":19}'     # → 437
 nats req tools.calculator '{"a":10,"op":"/","b":0}'      # → error: division by zero
 ```
+
+Each responder logs `served: {"a":23,…} -> 437` for every request it answers —
+with several running, that's how you see who got the work.

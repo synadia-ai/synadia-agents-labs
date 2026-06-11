@@ -43,10 +43,16 @@ async def main() -> None:
         except Exception:
             pass
         await msg.respond(out.encode())
+        # In a fleet, this line shows WHICH member served the request.
+        print(f"served: {msg.data.decode()} -> {out}", flush=True)
 
-    await nc.subscribe("tools.calculator", cb=handler)
+    # Every calculator responder joins the 'calculators' queue group, so NATS
+    # delivers each request to exactly ONE member. With a single responder
+    # nothing changes; start several (any mix of languages, any machines) and
+    # they form a load-balanced fleet — kill one and the others keep serving.
+    await nc.subscribe("tools.calculator", queue="calculators", cb=handler)
     # flush=True so the message shows promptly even when stdout is piped/redirected.
-    print(f"calculator responder (Python) answering 'tools.calculator' on {url}", flush=True)
+    print(f"calculator responder (Python) answering 'tools.calculator' on {url} (queue 'calculators')", flush=True)
     print("press Ctrl+C to stop", flush=True)
     await asyncio.Event().wait()  # block forever
 
