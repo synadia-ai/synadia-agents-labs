@@ -34,6 +34,9 @@ __pycache__/
 # (Curated, learner-facing knowledge lives in CLAUDE.md, which IS tracked.)
 memory/
 
+# Presenter-only workshop notes (runbook, paste-prompts) — not courseware.
+presenter/
+
 # Verification harness output (transcripts of example runs)
 tests/logs/
 

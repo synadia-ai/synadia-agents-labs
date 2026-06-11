@@ -14,6 +14,11 @@
 import { connect } from "@nats-io/transport-node";
 
 const SUBJECT = "tools.calculator";
+// Every calculator responder joins this queue group, so NATS delivers each
+// request to exactly ONE member. With a single responder nothing changes; start
+// several (any mix of languages, any machines) and they form a load-balanced
+// fleet — kill one and the others keep serving.
+const QUEUE = "calculators";
 
 function calculate(a: number, op: string, b: number): string {
   switch (op) {
@@ -32,8 +37,8 @@ function calculate(a: number, op: string, b: number): string {
 
 async function main(): Promise<void> {
   const nc = await connect({ servers: process.env["NATS_URL"] ?? "nats://127.0.0.1:4222" });
-  const sub = nc.subscribe(SUBJECT);
-  console.log(`calculator responder (TypeScript) answering '${SUBJECT}' on ${nc.getServer()}`);
+  const sub = nc.subscribe(SUBJECT, { queue: QUEUE });
+  console.log(`calculator responder (TypeScript) answering '${SUBJECT}' on ${nc.getServer()} (queue '${QUEUE}')`);
   console.log("press Ctrl+C to stop");
 
   for await (const msg of sub) {
@@ -45,6 +50,8 @@ async function main(): Promise<void> {
       /* leave the error string */
     }
     msg.respond(out);
+    // In a fleet, this line shows WHICH member served the request.
+    console.log(`served: ${msg.string()} -> ${out}`);
   }
 }
 

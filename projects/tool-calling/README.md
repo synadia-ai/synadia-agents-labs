@@ -79,6 +79,39 @@ agent answers in words.
 | `tools.memory.get`  | `{"key": string}`                             | the value (or `"not found"`) |
 | `tools.memory.list` | (none)                                        | `"key = value"` lines        |
 
+## Run a responder fleet — queue groups
+
+The calculator responders (all three languages) join the **queue group
+`calculators`**. A queue group tells NATS: *deliver each request to exactly ONE
+member*. With a single responder nothing changes — but start several and they
+become a **load-balanced fleet**, with zero configuration:
+
+```sh
+# start a few, in any mix of languages, on any machines that share the server:
+cd responders/calculator/typescript && npm start     # terminal A
+cd responders/calculator/go && go run .              # terminal B
+cd responders/calculator/python && uv run python responder.py   # terminal C
+
+# now fire requests — each lands on exactly one member, roughly round-robin:
+nats req tools.calculator '{"a":23,"op":"*","b":19}'
+nats req tools.calculator '{"a":6,"op":"*","b":7}'
+```
+
+Every responder logs `served: … -> …` when it answers, so you can watch the
+work spread. Then kill one (Ctrl-C) and keep firing — **nothing breaks**; the
+others absorb the load. The agent never knew the fleet existed: it still makes
+the same one `nc.request("tools.calculator", …)`.
+
+That's horizontally scaled, relocatable tool execution for free — no load
+balancer, no service registry, no health checks. With several people running
+responders against one shared server, each tool call lands on a random
+participant's machine.
+
+> 🎤 **Running this with a group?** Have everyone start a responder, then fire
+> a few requests and ask: *"whoever's terminal just logged `served:` — say so
+> in the chat!"* Then have half the room Ctrl-C and watch the requests keep
+> flowing.
+
 ## Notes
 
 - Responders are **plain NATS** — they read `NATS_URL` (not `NATS_CONTEXT`,

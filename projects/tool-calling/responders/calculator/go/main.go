@@ -20,6 +20,12 @@ import (
 
 const subject = "tools.calculator"
 
+// Every calculator responder joins this queue group, so NATS delivers each
+// request to exactly ONE member. With a single responder nothing changes; start
+// several (any mix of languages, any machines) and they form a load-balanced
+// fleet — kill one and the others keep serving.
+const queue = "calculators"
+
 type request struct {
 	A  float64 `json:"a"`
 	Op string  `json:"op"`
@@ -58,19 +64,21 @@ func main() {
 	}
 	defer nc.Close()
 
-	_, err = nc.Subscribe(subject, func(m *nats.Msg) {
+	_, err = nc.QueueSubscribe(subject, queue, func(m *nats.Msg) {
 		out := "error: bad request"
 		var r request
 		if err := json.Unmarshal(m.Data, &r); err == nil {
 			out = calculate(r)
 		}
 		_ = m.Respond([]byte(out))
+		// In a fleet, this line shows WHICH member served the request.
+		log.Printf("served: %s -> %s", m.Data, out)
 	})
 	if err != nil {
 		log.Fatalf("subscribe: %v", err)
 	}
 
-	log.Printf("calculator responder (Go) answering %q on %s", subject, url)
+	log.Printf("calculator responder (Go) answering %q on %s (queue %q)", subject, url, queue)
 	log.Printf("press Ctrl+C to stop")
 	select {} // block forever
 }

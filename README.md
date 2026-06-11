@@ -6,7 +6,8 @@ the SDKs by reading and running small, self-contained programs.
 > **Everything here runs on your machine.** Point an agent at a local
 > [Ollama](https://ollama.com) model, or at [OpenRouter](https://openrouter.ai)
 > with an API key — *same code, one env var*. No cloud required (though it all
-> works against NGS / synadia-cloud too). All examples in TypeScript and Python.
+> works against NGS / synadia-cloud too). All examples in TypeScript and Python
+> (the newest additions land in TypeScript first).
 
 > **Zero setup? Use the container.** A bundled [Docker dev container](infra/README.md)
 > has the whole toolchain (Node, Bun, Python, Go, NATS) ready to run. It **mounts
@@ -32,6 +33,10 @@ then tweak it.**
 then go up the agent ladder one rung at a time — each rung adds exactly one new
 idea — and finish in `projects/`, where everything comes together.
 
+**Prefer a guided track?** [`labs/`](labs/) is the step-by-step workshop
+course (00 → 09): the same material as a sequence of short lab sheets, usable
+live in a workshop or for self-study.
+
 ## Concepts you'll learn
 
 A one-glance map of what these examples teach:
@@ -43,8 +48,14 @@ A one-glance map of what these examples teach:
 - **Liveness** — heartbeats and online/offline tracking
 - **Building agents** — `AgentService` and the `onPrompt` handler
 - **LLM integration** — stream from **Ollama** *or* **OpenRouter** with the same code
+- **Personas** — one system prompt turns *an* agent into *your* agent
+- **Conversation memory** — a chat agent that accumulates turns
 - **Tool-calling** — a tool that's just an `nc.request`: one tool, many (the model *chooses*), and multi-step *chains*
 - **Polyglot backends** — tool responders in TypeScript, Go, and Python — interchangeable
+- **Human-in-the-loop** — a tool whose responder is a *person* with `nats reply`
+- **Scatter-gather** — one tool call (`requestMany`) collects a whole room's answers
+- **Queue groups** — responders form a load-balanced *fleet*, zero config
+- **Agents calling agents** — discovery + prompt, used as tools *inside* an agent
 - **Persistent state** — agent memory in a **JetStream KV** bucket (survives restarts)
 - **Cross-domain** — a tool call that bridges two separate NATS systems
 
@@ -84,6 +95,8 @@ little more (the same ladder in both languages).
 | 02 | **llm-ollama** | beginner | stream a **local** model's answer (Ollama) |
 | 03 | **llm-openrouter** | beginner | stream a **hosted** model's answer (OpenRouter) |
 | 04 | **llm-combined** | intermediate | auto-pick Ollama **or** OpenRouter — the reusable base later agents build on |
+| 05 | **system-prompt** | beginner | give the agent a **persona** — edit one string, get a pirate *(TS only for now)* |
+| 06 | **chat-agent** | intermediate | the conversation **accumulates** — multi-turn memory in a few lines *(TS only for now)* |
 | — | **reference-agent** | beginner | the SDK's own spec-compliant agent, ready to run as a target |
 
 *The lesson hiding in this ladder: the **shape never changes** — an agent is just
@@ -197,6 +210,44 @@ coupling** — the agent just calls a subject.
 
 ---
 
+## 🎪 Projects: the room is the infrastructure
+
+Three projects built for a *shared* server (a workshop, a team cluster) — they
+get better the more people are connected. All three reuse the tool-calling
+pattern; what changes is **who answers the request**.
+
+### 🧑 human-tool — the tool is a person
+
+*intermediate · human-in-the-loop in one shell command*
+
+The agent's `ask_expert` tool is one `nc.request("tools.expert.<owner>")` — and
+the responder is **you**, typing `nats reply 'tools.expert.<owner>' '…'` in a
+terminal. The agent waits up to 15s, quotes the human, and degrades gracefully
+if nobody picks up.
+
+> **"Ask the expert: should we take a coffee break?"**
+> → *(a human types)* → **"The expert says: absolutely — they've earned it."**
+
+### 🗳️ crowd-poll — the tool is the whole room
+
+*intermediate · scatter-gather (`requestMany`) as a tool*
+
+One tool call broadcasts a question on `room.poll` and collects **every** reply
+that arrives within 10s; the LLM turns 35 one-liners into a summary with a
+winner and a punchline. Joining the poll is one command:
+`nats reply 'room.poll' 'tabs, obviously'`.
+
+### 📰 agent-of-agents — a reporter that interviews agents
+
+*advanced · the caller SDK as tools, inside an agent*
+
+Its tools are `list_agents` (discovery) and `ask_agent` (prompt) — the same two
+calls every client makes, used *by an agent*. Ask it to interview the room and
+it discovers whoever is online, questions a few, and files a report quoting
+them by name. Agents composing agents, no framework required.
+
+---
+
 ## Learn by doing
 
 These aren't just demos — they're starting points. A few things to try:
@@ -250,6 +301,8 @@ Every example folder has its own README with run steps and a "try it" section.
   (hosts). The two are kept at parity, one-for-one.
 - **`projects/`** — bigger, self-contained demos (`tool-calling`, `edge-sensor`),
   sometimes multi-language.
+- **`labs/`** — the **guided track**: numbered lab sheets that sequence the
+  ladder and projects into a workshop (or self-study) course.
 - **`responders/`** (inside a project) — plain-NATS tool backends; **not** the
   SDK, deliberately polyglot.
 
@@ -314,15 +367,19 @@ un-prefixed names:
 synadia-agents-labs/
 ├── typescript/
 │   ├── client/   01-discover · 02-prompt-text · 03-prompt-attachment · 04-query-reply · 05-liveness · 06-chat
-│   └── agent/    01-echo · 02-llm-ollama · 03-llm-openrouter · 04-llm-combined · reference-agent
-├── python/                      ✅ full parity with the TypeScript ladder
+│   └── agent/    01-echo · 02-llm-ollama · 03-llm-openrouter · 04-llm-combined · 05-system-prompt · 06-chat-agent · reference-agent
+├── python/                      ✅ parity with the TypeScript ladder (🚧 agent 05–06 coming)
 │   ├── client/   01-discover · 02-prompt-text · 03-prompt-attachment · 04-query-reply · 05-liveness · 06-chat
 │   └── agent/    01-echo · 02-llm-ollama · 03-llm-openrouter · 04-llm-combined · reference-agent
+├── labs/                        ✅ guided workshop track — lab sheets 00-setup … 09-agent-of-agents
 ├── projects/
 │   ├── tool-calling/
 │   │   ├── typescript/  01-single-tool · 02-multi-tool · 03-tool-loop · 04-memory
 │   │   ├── python/      01-single-tool · 02-multi-tool · 03-tool-loop · 04-memory
-│   │   └── responders/  calculator · time · temperature(mock+live) · inventory · memory(JetStream KV)
+│   │   └── responders/  calculator(fleet-ready) · time · temperature(mock+live) · inventory · memory(JetStream KV)
+│   ├── human-tool/      ✅ the tool is a PERSON — `nats reply` as a tool backend (TS)
+│   ├── crowd-poll/      ✅ scatter-gather a room of humans in one tool call (TS)
+│   ├── agent-of-agents/ ✅ a reporter agent that interviews other agents (TS)
 │   └── edge-sensor/     agent (TS) · bridge (Go) · mock-sensor (Go)
 ├── infra/                       ✅ Docker dev container (full toolchain) — see infra/README.md
 └── docs/                        🚧 protocol primer & deeper guides
