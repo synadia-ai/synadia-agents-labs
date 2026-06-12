@@ -1,6 +1,6 @@
 # 04 · LLM agent — combined (TypeScript)
 
-> The best LLM agent in the ladder: it answers with **either** a local Ollama
+> The best of the LLM agent examples: it answers with **either** a local Ollama
 > **or** OpenRouter, chosen automatically. Model access is factored into
 > [`llm.ts`](llm.ts) — and that file is the **reusable base** later agents
 > (e.g. the tool-calling project) copy and build on.
@@ -61,5 +61,5 @@ Prompt it like the others; its subject is
 
 ## Next
 
-- the agent ladder is complete — see the caller side in [`../../client/`](../../client)
+- the agent examples are complete — see the caller side in [`../../client/`](../../client)
 - next up: the **tool-calling** project, which copies `llm.ts` and gives the LLM a tool *(coming soon)*

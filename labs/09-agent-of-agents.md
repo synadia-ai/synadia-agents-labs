@@ -28,8 +28,8 @@ several personas in one conversation.
 the prompt above (via the web UI or any client). Walkthrough:
 [`projects/agent-of-agents`](../projects/agent-of-agents).
 
-**Where to go next:** the [agent ladder](../typescript/agent) you climbed has
-two more rungs you haven't run (`06-chat-agent` — conversation memory), the
+**Where to go next:** the [agent examples](../typescript/agent) you worked
+through have more steps you haven't run (`06-chat-agent` — conversation memory), the
 [tool-calling project](../projects/tool-calling) has multi-tool and tool-loop
 variants, and [`edge-sensor`](../projects/edge-sensor) crosses NATS domains.
 Every folder's README starts with a TL;DR. Break it, tweak it.

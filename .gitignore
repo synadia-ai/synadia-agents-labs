@@ -19,7 +19,7 @@ dist/
 .env.*
 !.env.example
 
-# Python (for the parity ladder, later)
+# Python (for the parity examples, later)
 __pycache__/
 *.py[cod]
 .venv/

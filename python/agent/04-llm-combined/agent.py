@@ -1,6 +1,6 @@
 # 04 · LLM agent (combined) — answers prompts with Ollama OR OpenRouter (Python).
 #
-# The "best" LLM agent in the ladder, and the reusable base later agents build
+# The "best" of the LLM agent examples, and the reusable base later agents build
 # on. It defers all model access to llm.py, which auto-selects a backend from the
 # environment. Python mirror of typescript/agent/04-llm-combined.
 #

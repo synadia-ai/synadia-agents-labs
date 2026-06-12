@@ -62,7 +62,7 @@ that's the demo.
 ## Prerequisites
 
 - **Node 20+** (or Bun). Self-contained folder (`typescript/`).
-- **A NATS server with other agents on it** — any rung of the agent ladder
+- **A NATS server with other agents on it** — any of the agent examples
   works as an interviewee; persona agents
   ([`typescript/agent/05-system-prompt`](../../typescript/agent/05-system-prompt))
   are the most entertaining.
