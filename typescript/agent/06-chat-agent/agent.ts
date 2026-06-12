@@ -10,7 +10,7 @@
 // caller. On a shared server that's a feature you can feel — prompt a
 // colleague's chat agent and you join the same conversation their other callers
 // are in. (Per-session histories keyed by envelope metadata are the natural
-// next step; kept out to keep this rung small.)
+// next step; kept out to keep this example small.)
 //
 // Connection resolution: $NATS_CONTEXT → $NATS_URL → nats://127.0.0.1:4222
 

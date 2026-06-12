@@ -32,12 +32,12 @@ cd ../../client/06-chat && npm install && npm start
 
 ## One history, shared — on purpose
 
-This rung keeps a **single history per running process**: everyone who prompts
+This example keeps a **single history per running process**: everyone who prompts
 this agent joins the **same conversation**. On a shared server you can feel
 that — ask a colleague's chat agent *"what were we talking about?"* and it
 answers with someone else's topic. That's a deliberate simplification (and a
 fun demo); per-session histories are the natural next step, left out to keep
-this rung small. Restarting the agent clears the memory — for memory that
+this example small. Restarting the agent clears the memory — for memory that
 *survives* restarts, see
 [`projects/tool-calling/04-memory`](../../../projects/tool-calling) (JetStream
 KV).

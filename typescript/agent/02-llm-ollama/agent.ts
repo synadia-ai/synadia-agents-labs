@@ -1,6 +1,6 @@
 // 02 · LLM agent (Ollama) — forward each prompt to a local Ollama, stream the reply.
 //
-// Step 2 of the ladder: take 01-echo and swap the one-line `echo:` reply for a
+// Agent example 02: take 01-echo and swap the one-line `echo:` reply for a
 // real LLM round-trip. The agent shape is identical — only the onPrompt body
 // changes. Tokens stream back to the caller as they arrive.
 //

@@ -1,6 +1,6 @@
 // 04 · LLM agent (combined) — answers prompts with Ollama OR OpenRouter.
 //
-// The "best" LLM agent in the ladder, and the reusable base the later agents
+// The "best" of the LLM agent examples, and the reusable base the later agents
 // build on. It defers all model access to ./llm.ts, which auto-selects a backend
 // from the environment:
 //

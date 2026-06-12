@@ -10,7 +10,7 @@
 # Deliberately NO LLM is bundled (no Ollama, no model download — that's gigabytes
 # and a slow first run). The LLM examples reach OUT instead: an OpenRouter API key
 # (recommended) or a host-side Ollama via host.docker.internal. The whole core
-# protocol tier (echo, the client ladder, the plain-NATS responders) needs no LLM
+# protocol tier (echo, the client examples, the plain-NATS responders) needs no LLM
 # at all.
 #
 # Multi-arch: builds for linux/amd64 and linux/arm64 (BuildKit sets TARGETARCH).

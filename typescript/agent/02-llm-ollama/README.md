@@ -1,6 +1,6 @@
 # 02 · LLM agent — Ollama (TypeScript)
 
-> Step 2 of the agent ladder: the echo agent, but the reply is written by a
+> Agent example 02: the echo agent, but the reply is written by a
 > **local LLM**. Each prompt is forwarded to [Ollama](https://ollama.com) and
 > the answer streams back token by token.
 

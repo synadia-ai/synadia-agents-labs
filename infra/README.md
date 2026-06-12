@@ -14,7 +14,7 @@ Containers** integration too — see [Use it from VS Code](#use-it-from-vs-code-
 **No LLM is bundled** (no Ollama, no multi-gigabyte model download). The
 LLM-powered examples reach *out* to [OpenRouter](https://openrouter.ai) (an API
 key) or a host-side [Ollama](https://ollama.com). The entire core protocol tier
-— the echo agent, the whole client ladder, the plain-NATS responders — needs no
+— the echo agent, every client example, the plain-NATS responders — needs no
 LLM at all.
 
 ---
@@ -208,7 +208,7 @@ touched, and it exits non-zero if anything fails.
 |---|---|---|
 | Node.js + npm | 22.x | TypeScript examples (`tsx`) |
 | Bun | current | the alternative TS runtime the READMEs offer |
-| Python (via uv) | 3.11+ | Python ladder; uv builds per-folder venvs |
+| Python (via uv) | 3.11+ | Python examples; uv builds per-folder venvs |
 | uv | current | Python project/venv manager |
 | Go | 1.25.0 | polyglot responders + the edge-sensor capstone |
 | nats-server | 2.14.0 | the local `nats` service / ad-hoc servers |

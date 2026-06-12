@@ -50,7 +50,7 @@ don't conflate).
 typescript/
   client/   01-discover 02-prompt-text 03-prompt-attachment 04-query-reply 05-liveness 06-chat
   agent/    01-echo 02-llm-ollama 03-llm-openrouter 04-llm-combined 05-system-prompt 06-chat-agent reference-agent
-python/     parity with the TypeScript ladder through agent 04 (agent 05–06 not yet ported)
+python/     parity with the TypeScript examples through agent 04 (agent 05–06 not yet ported)
 projects/
   tool-calling/  typescript/ + python/ agents (01-single-tool … 04-memory) +
                  responders/ (calculator·time·temperature·inventory·memory, polyglot;
@@ -69,10 +69,12 @@ presenter/  gitignored, presenter-only: live runbook + workshop structure (not c
 docs/       (planned — protocol primer & deeper guides)
 ```
 
-Two tiers: the **ladder** (small, single-language lessons under `typescript/` &
-`python/`, split into `client/` callers and `agent/` hosts) and **`projects/`**
-(bigger, self-contained demos, sometimes multi-language — e.g. tool-calling with
-polyglot responders, the edge-sensor capstone).
+Two tiers: the **core examples** (small, single-language lessons under
+`typescript/` & `python/`, split into `client/` callers and `agent/` hosts) and
+**`projects/`** (bigger, self-contained demos, sometimes multi-language — e.g.
+tool-calling with polyglot responders, the edge-sensor capstone).
+Terminology: call the numbered sequences the **client/agent examples** — the
+word "ladder" is banned in all text (maintainer preference).
 
 ## Conventions — treat these as rules
 
@@ -127,7 +129,7 @@ npm start          # or: bun agent.ts   (scripts use tsx; Node 20+ or Bun)
 npm run typecheck  # tsc --noEmit
 ```
 
-The Python ladder is identical, with **[uv](https://docs.astral.sh/uv/)**:
+The Python examples are identical, with **[uv](https://docs.astral.sh/uv/)**:
 
 ```sh
 cd python/agent/01-echo
@@ -196,8 +198,8 @@ auto-selects (key present → OpenRouter, else Ollama) and logs the choice.
    comment pointing to the origin (copy-forward).
 4. Write a README with the standard sections: *What this shows · Prerequisites ·
    Configuration · Run · How it works · Next*.
-5. Update [`README.md`](README.md): the layout tree (`✅`/`🚧`) and the learning
-   path.
+5. Update [`README.md`](README.md): the layout tree (`✅`/`🚧`) and the
+   relevant *What's inside* table.
 6. Verify: `npm run typecheck`, then a runtime smoke test if feasible.
 
 ## Status & roadmap
@@ -205,9 +207,9 @@ auto-selects (key present → OpenRouter, else Ollama) and logs the choice.
 **Done** — TypeScript + Python at one-for-one parity (except where noted), all
 core tiers verified by `tests/`:
 
-- **Client ladder** `01-discover … 06-chat` and **agent ladder**
+- **Client examples** `01-discover … 06-chat` and **agent examples**
   `01-echo … 04-llm-combined` + `reference-agent`, in both languages.
-- **Agent ladder `05-system-prompt` + `06-chat-agent`** (TS only so far —
+- **Agent examples `05-system-prompt` + `06-chat-agent`** (TS only so far —
   Python port pending): 05 = 04 plus a persona (`SYSTEM_PROMPT` constant /
   `AGENT_SYSTEM_PROMPT` env); 06 = 05 plus an in-memory accumulating
   conversation (one shared history per process, bounded by `MAX_EXCHANGES`).
@@ -221,7 +223,7 @@ core tiers verified by `tests/`:
   calculator responders additionally joined queue group `calculators` and log
   `served: …` per request (fleet demo).
 - **`labs/`** — the guided workshop/self-study track (lab sheets `00 … 09`
-  sequencing the ladder + projects). Conventions: one goal line, paste-ready
+  sequencing the core examples + projects). Conventions: one goal line, paste-ready
   commands, an *Expected* block, a *Self-study* note; no secrets ever (keys and
   creds travel via workshop chat). Lab-relevant gotcha: plain `nats reply`
   joins a default queue group — crowd-style labs need `--queue ''`.

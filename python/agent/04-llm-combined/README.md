@@ -44,5 +44,5 @@ OPENROUTER_API_KEY=sk-or-... uv run python agent.py   # OpenRouter
 
 ## Next
 
-- the agent ladder is complete — see the caller side in [`../../client/`](../../client)
+- the agent examples are complete — see the caller side in [`../../client/`](../../client)
 - next: the **tool-calling** project, which copies `llm.py` and gives the LLM a tool
