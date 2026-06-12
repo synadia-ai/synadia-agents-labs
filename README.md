@@ -8,8 +8,7 @@ and prompts agents; replies **stream** back over NATS. This repo covers both
 sides — from a five-line echo agent to LLM agents that **call tools**,
 **remember** things in JetStream KV, and reach **sensors across NATS domains**.
 
-Everything runs on your machine, in **TypeScript and Python** (the newest
-additions land in TypeScript first). LLM examples talk to a local
+Everything runs on your machine, in **TypeScript and Python**. LLM examples talk to a local
 [Ollama](https://ollama.com) **or** to [OpenRouter](https://openrouter.ai) with
 an API key — *same code, one env var*. No cloud required, though it all works
 against NGS / Synadia Cloud too.
@@ -202,7 +201,7 @@ code.
 
 ## Reference
 
-### Prerequisites — the full list
+### Prerequisites
 
 The [quickstart](#quickstart--an-agent-in-60-seconds) needs only Node and a
 `nats-server`; here is everything, by tier:
@@ -273,33 +272,13 @@ The `<agent>` token (e.g. `echo`) is fixed per example; it's what the example *i
 6. **Uniform connection resolution**, everywhere: `NATS_CONTEXT` → `NATS_URL` →
    `nats://127.0.0.1:4222`.
 
-### Repository layout
+### Reference Repositories
 
-```
-synadia-agents-labs/
-├── typescript/
-│   ├── client/   01-discover · 02-prompt-text · 03-prompt-attachment · 04-query-reply · 05-liveness · 06-chat
-│   └── agent/    01-echo · 02-llm-ollama · 03-llm-openrouter · 04-llm-combined · 05-system-prompt · 06-chat-agent · reference-agent
-├── python/                      ✅ parity with the TypeScript examples (🚧 agent 05–06 coming)
-│   ├── client/   01-discover · 02-prompt-text · 03-prompt-attachment · 04-query-reply · 05-liveness · 06-chat
-│   └── agent/    01-echo · 02-llm-ollama · 03-llm-openrouter · 04-llm-combined · reference-agent
-├── labs/                        ✅ guided workshop track — lab sheets 00-setup … 09-agent-of-agents
-├── projects/
-│   ├── tool-calling/
-│   │   ├── typescript/  01-single-tool · 02-multi-tool · 03-tool-loop · 04-memory
-│   │   ├── python/      01-single-tool · 02-multi-tool · 03-tool-loop · 04-memory
-│   │   └── responders/  calculator(fleet-ready) · time · temperature(mock+live) · inventory · memory(JetStream KV)
-│   ├── human-tool/      ✅ the tool is a PERSON — `nats reply` as a tool backend (TS)
-│   ├── crowd-poll/      ✅ scatter-gather a room of humans in one tool call (TS)
-│   ├── agent-of-agents/ ✅ a reporter agent that interviews other agents (TS)
-│   └── edge-sensor/     agent (TS) · bridge (Go) · mock-sensor (Go)
-├── infra/                       ✅ Docker dev container (full toolchain) — see infra/README.md
-└── docs/                        🚧 protocol primer & deeper guides
-```
-
-> The **protocol spec** lives in
-> [`synadia-ai/synadia-agent-sdk-docs`](https://github.com/synadia-ai/synadia-agent-sdk-docs)
-> — the source of truth for wire shape; these labs show how to *use* it.
+- **The SDKs** — [`synadia-ai/synadia-agents`](https://github.com/synadia-ai/synadia-agents):
+  the source of the published packages these examples depend on, and of the
+  agent plugins.
+- **The protocol spec** — [`synadia-ai/synadia-agent-sdk-docs`](https://github.com/synadia-ai/synadia-agent-sdk-docs):
+  the source of truth for wire shape; these labs show how to *use* it.
 
 ## License
 

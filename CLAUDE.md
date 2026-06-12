@@ -198,8 +198,7 @@ auto-selects (key present → OpenRouter, else Ollama) and logs the choice.
    comment pointing to the origin (copy-forward).
 4. Write a README with the standard sections: *What this shows · Prerequisites ·
    Configuration · Run · How it works · Next*.
-5. Update [`README.md`](README.md): the layout tree (`✅`/`🚧`) and the
-   relevant *What's inside* table.
+5. Update [`README.md`](README.md): the relevant *What's inside* table.
 6. Verify: `npm run typecheck`, then a runtime smoke test if feasible.
 
 ## Status & roadmap
